@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VendoSphere — AI Vendor Management Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.23.10/babel.min.js"></script>
+    <style>
+        :root {
+            --bg: #e0e5ec;
+            --text: #3d4265;
+            --muted: #8a90a8;
+            --dark: rgba(163, 177, 198, .6);
+            --light: rgba(255, 255, 255, .85);
+            --accent: #6c5ce7;
+            --accent2: #8b7cf7;
+            --green: #00b894;
+            --yellow: #f0a500;
+            --red: #e17055;
+            --r: 16px
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font-family: inherit
+        }
+
+        ::placeholder {
+            color: var(--muted)
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none
+        }
+
+        .linkish {
+            color: var(--accent);
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        /* ── Neumorphism primitives ── */
+        .neu {
+            background: var(--bg);
+            border-radius: var(--r);
+            box-shadow: 9px 9px 18px var(--dark), -9px -9px 18px var(--light)
+        }
+
+        .neu-in {
+            background: var(--bg);
+            border-radius: var(--r);
+            box-shadow: inset 5px 5px 10px var(--dark), inset -5px -5px 10px var(--light)
+        }
+
+        .neu-flat {
+            box-shadow: 4px 4px 8px var(--dark), -4px -4px 8px var(--light)
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            padding: 12px 22px;
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 13px;
+            box-shadow: 6px 6px 12px var(--dark), -6px -6px 12px var(--light);
+            transition: all .18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap
+        }
+
+        .btn:hover {
+            transform: translateY(-2px)
+        }
+
+        .btn:active {
+            box-shadow: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light);
+            transform: none
+        }
+
+        .btn-p {
+            background: linear-gradient(145deg, #7b6cf0, #5b4bd8);
+            color: #fff
+        }
+
+        .btn-g {
+            background: linear-gradient(145deg, #12d0a5, #00a67c);
+            color: #fff
+        }
+
+        .btn-r {
+            background: linear-gradient(145deg, #f0836a, #d95f3f);
+            color: #fff
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 12px;
+            border-radius: 10px
+        }
+
+        .btn-xs {
+            padding: 6px 11px;
+            font-size: 11px;
+            border-radius: 9px
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            pointer-events: none
+        }
+
+        .ic {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px
+        }
+
+        .inp {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 16px;
+            border-radius: 13px;
+            margin-bottom: 13px
+        }
+
+        .inp>input,
+        .inp>textarea,
+        .inp>select {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 12px 0;
+            font-size: 13px;
+            color: var(--text);
+            min-width: 0
+        }
+
+        .inp>textarea {
+            resize: vertical;
+            min-height: 74px
+        }
+
+        .inp>.prefix {
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        select,
+        .inp select {
+            cursor: pointer;
+            appearance: none
+        }
+
+        label.lbl {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 0 0 6px 4px
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.2
+        }
+
+        .b-g {
+            background: rgba(0, 184, 148, .16);
+            color: #00947a
+        }
+
+        .b-y {
+            background: rgba(240, 165, 0, .18);
+            color: #a87400
+        }
+
+        .b-r {
+            background: rgba(225, 112, 85, .18);
+            color: #c0492a
+        }
+
+        .b-p {
+            background: rgba(108, 92, 231, .15);
+            color: var(--accent)
+        }
+
+        .b-n {
+            background: rgba(138, 144, 168, .18);
+            color: var(--muted)
+        }
+
+        .card {
+            padding: 22px
+        }
+
+        .pad {
+            padding: 18px
+        }
+
+        .row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .spread {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .small {
+            font-size: 12px
+        }
+
+        .mcenter {
+            text-align: center
+        }
+
+        h2.h {
+            font-size: 19px;
+            margin-bottom: 2px
+        }
+
+        h3 {
+            font-size: 15px
+        }
+
+        .grid {
+            display: grid;
+            gap: 18px
+        }
+
+        .g4 {
+            grid-template-columns: repeat(4, 1fr)
+        }
+
+        .g3 {
+            grid-template-columns: repeat(3, 1fr)
+        }
+
+        .g2 {
+            grid-template-columns: repeat(2, 1fr)
+        }
+
+        .split {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: 1.2fr .8fr
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            gap: 18px
+        }
+
+        .sticky {
+            position: sticky;
+            top: 20px;
+            align-self: start
+        }
+
+        .prog {
+            height: 10px;
+            border-radius: 6px;
+            background: rgba(163, 177, 198, .35);
+            overflow: hidden
+        }
+
+        .prog>div {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--accent2), var(--accent));
+            transition: width .5s
+        }
+
+        .chip {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: .15s;
+            background: var(--bg);
+            color: var(--muted);
+            box-shadow: 4px 4px 8px var(--dark), -4px -4px 8px var(--light);
+            border: none
+        }
+
+        .chip.on {
+            color: #fff;
+            background: linear-gradient(145deg, #7b6cf0, #5b4bd8);
+            font-weight: 600
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 20px
+        }
+
+        .ai-box {
+            background: linear-gradient(135deg, rgba(108, 92, 231, .10), rgba(0, 184, 148, .08));
+            border-radius: 14px;
+            padding: 14px 16px;
+            border: 1px solid rgba(108, 92, 231, .22)
+        }
+
+        .ai-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 6px;
+            letter-spacing: .4px
+        }
+
+        .upl {
+            border-radius: 14px;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            text-align: center;
+            border: 2px dashed rgba(138, 144, 168, .45);
+            color: var(--muted);
+            transition: .2s;
+            font-size: 12px;
+            font-weight: 500
+        }
+
+        .upl:hover {
+            border-color: var(--accent);
+            color: var(--accent)
+        }
+
+        .upl.done {
+            border: 2px solid var(--green);
+            color: #00947a;
+            background: rgba(0, 184, 148, .07)
+        }
+
+        .upl .big {
+            font-size: 22px
+        }
+
+        .hr {
+            height: 1px;
+            background: rgba(163, 177, 198, .4);
+            margin: 14px 0;
+            border: none
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(145deg, #7b6cf0, #5b4bd8)
+        }
+
+        .banner {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 20px
+        }
+
+        .banner.warn {
+            background: rgba(240, 165, 0, .14);
+            color: #9a6b00
+        }
+
+        .banner.ok {
+            background: rgba(0, 184, 148, .13);
+            color: #00805f
+        }
+
+        .rrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            margin-bottom: 9px
+        }
+
+        .rrow .prog {
+            flex: 1;
+            height: 8px
+        }
+
+        /* ── Stepper ── */
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 0 0 28px;
+            position: relative;
+            overflow-x: auto;
+            padding: 4px 0
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 23px;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(163, 177, 198, .4)
+        }
+
+        .step {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            font-size: 10.5px;
+            color: var(--muted);
+            width: 76px;
+            text-align: center;
+            flex-shrink: 0
+        }
+
+        .step .dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            background: var(--bg);
+            box-shadow: 4px 4px 8px var(--dark), -4px -4px 8px var(--light);
+            color: var(--muted)
+        }
+
+        .step.done .dot {
+            color: #fff;
+            background: linear-gradient(145deg, #12d0a5, #00a67c)
+        }
+
+        .step.done {
+            color: var(--green)
+        }
+
+        .step.act .dot {
+            color: #fff;
+            background: linear-gradient(145deg, #7b6cf0, #5b4bd8)
+        }
+
+        .step.act {
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        /* ── Portal layout ── */
+        .portal {
+            display: flex;
+            min-height: 100vh
+        }
+
+        .side {
+            width: 252px;
+            flex-shrink: 0;
+            padding: 22px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            border-right: 1.5px solid rgba(163, 177, 198, 0.45);
+            box-shadow: 4px 0 18px rgba(163, 177, 198, 0.28)
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 6px;
+            margin-bottom: 12px
+        }
+
+        .logo .lg {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: linear-gradient(145deg, #7b6cf0, #5b4bd8);
+            color: #fff;
+            font-weight: 800;
+            box-shadow: 4px 4px 10px var(--dark)
+        }
+
+        .slink {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 13px;
+            transition: .15s;
+            border: none;
+            background: transparent;
+            text-align: left;
+            width: 100%
+        }
+
+        .slink:hover {
+            color: var(--text)
+        }
+
+        .slink.act {
+            background: var(--bg);
+            color: var(--accent);
+            font-weight: 600;
+            box-shadow: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light)
+        }
+
+        .main {
+            flex: 1;
+            padding: 24px 30px;
+            min-width: 0;
+            background: rgba(224, 229, 236, 0.55)
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap
+        }
+
+        /* ── Chat ── */
+        .chatwrap {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 18px;
+            height: calc(100vh - 135px);
+            min-height: 430px
+        }
+
+        .chatlist {
+            overflow-y: auto;
+            padding: 10px
+        }
+
+        .citem {
+            display: flex;
+            gap: 11px;
+            align-items: center;
+            padding: 11px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: .15s
+        }
+
+        .citem:hover {
+            background: rgba(163, 177, 198, .18)
+        }
+
+        .citem.on {
+            box-shadow: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light)
+        }
+
+        .chatbox {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .msgs {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .msg {
+            max-width: 72%;
+            padding: 11px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.55;
+            white-space: pre-line
+        }
+
+        .msg.me {
+            align-self: flex-end;
+            color: #fff;
+            border-bottom-right-radius: 5px;
+            background: linear-gradient(145deg, #7b6cf0, #5b4bd8)
+        }
+
+        .msg.them {
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            background: var(--bg);
+            box-shadow: 5px 5px 10px var(--dark), -5px -5px 10px var(--light)
+        }
+
+        .chatinput {
+            display: flex;
+            gap: 10px;
+            padding: 13px 16px;
+            border-top: 1px solid rgba(163, 177, 198, .4)
+        }
+
+        .chatinput input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 13px
+        }
+
+        /* ── Modal & Toast ── */
+        .mback {
+            position: fixed;
+            inset: 0;
+            background: rgba(61, 66, 101, .35);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 580px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 26px;
+            animation: up .25s ease
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            z-index: 99;
+            font-weight: 600;
+            font-size: 13px;
+            animation: slideUp .3s ease forwards
+        }
+
+        @keyframes up {
+            from {
+                opacity: 0;
+                transform: translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0)
+            }
+        }
+
+        .pulse {
+            animation: pul 1.8s ease-in-out infinite
+        }
+
+        @keyframes pul {
+
+            0%,
+            100% {
+                box-shadow: 9px 9px 18px var(--dark), -9px -9px 18px var(--light)
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(108, 92, 231, .10), 9px 9px 18px var(--dark), -9px -9px 18px var(--light)
+            }
+        }
+
+        /* ── Charts ── */
+        .bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 150px;
+            padding: 6px 4px 0
+        }
+
+        .bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            height: 100%;
+            justify-content: flex-end
+        }
+
+        .bar .b {
+            width: 100%;
+            max-width: 38px;
+            border-radius: 8px 8px 4px 4px;
+            background: linear-gradient(180deg, var(--accent2), var(--accent));
+            transition: height .5s
+        }
+
+        .bar.alt .b {
+            background: linear-gradient(180deg, #3ddbb8, #00a67c)
+        }
+
+        .bar span {
+            font-size: 10.5px;
+            color: var(--muted)
+        }
+
+        /* ── Landing ── */
+        .topnav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 6%;
+            position: sticky;
+            top: 0;
+            background: rgba(224, 229, 236, .88);
+            backdrop-filter: blur(10px);
+            z-index: 20
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 44px;
+            align-items: center;
+            padding: 64px 6% 70px
+        }
+
+        .hero h1 {
+            font-size: 46px;
+            line-height: 1.14;
+            font-weight: 800;
+            letter-spacing: -.5px
+        }
+
+        .grad {
+            background: linear-gradient(90deg, #6c5ce7 20%, #00b894);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .hstat b {
+            font-size: 22px
+        }
+
+        .hstat span {
+            font-size: 11.5px;
+            color: var(--muted)
+        }
+
+        .sect {
+            padding: 30px 6% 60px
+        }
+
+        .sect h2 {
+            font-size: 26px;
+            margin-bottom: 6px
+        }
+
+        .catcard {
+            padding: 20px;
+            cursor: pointer;
+            transition: .2s;
+            text-align: left;
+            border: none;
+            background: var(--bg);
+            font-family: inherit;
+            color: var(--text);
+            border-radius: var(--r);
+            box-shadow: 9px 9px 18px var(--dark), -9px -9px 18px var(--light)
+        }
+
+        .catcard:hover {
+            transform: translateY(-4px)
+        }
+
+        .catcard .em {
+            font-size: 30px;
+            margin-bottom: 10px;
+            display: block
+        }
+
+        .vcard {
+            padding: 20px;
+            transition: .2s
+        }
+
+        .vcard:hover {
+            transform: translateY(-3px)
+        }
+
+        .vlogo {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px
+        }
+
+        .stars {
+            color: #f0a500;
+            font-size: 12px;
+            letter-spacing: 1px
+        }
+
+        .steps4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px
+        }
+
+        .foot {
+            padding: 26px 6%;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12.5px;
+            color: var(--muted)
+        }
+
+        @media(max-width:1020px) {
+
+            .g4,
+            .g3,
+            .steps4 {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding-top: 40px
+            }
+
+            .hero h1 {
+                font-size: 34px
+            }
+
+            .portal {
+                flex-direction: column
+            }
+
+            .side {
+                width: 100%;
+                height: auto;
+                position: static;
+                flex-direction: row;
+                flex-wrap: wrap;
+                overflow-x: auto
+            }
+
+            .chatwrap {
+                grid-template-columns: 1fr;
+                height: auto
+            }
+
+            .chatlist {
+                max-height: 200px
+            }
+
+            .msgs {
+                height: 300px
+            }
+
+            .split {
+                grid-template-columns: 1fr
+            }
+
+            .sticky {
+                position: static
+            }
+        }
+
+        @media(max-width:620px) {
+
+            .g2,
+            .g3,
+            .g4 {
+                grid-template-columns: 1fr
+            }
+
+            .main {
+                padding: 16px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="text/babel" data-presets="react">
+        const { useState, useEffect, useRef } = React;
+
+        /* ═══════════ DUMMY DATA ═══════════ */
+        const CATS = [
+            { id: 'c1', name: 'Home & Interior', icon: '🛋️', subs: ['Furniture', 'Painting', 'Woodwork', 'Decor'] },
+            { id: 'c2', name: 'Technology', icon: '💻', subs: ['Web Development', 'Mobile Repair', 'CCTV & Security', 'Networking'] },
+            { id: 'c3', name: 'Events & Catering', icon: '🎉', subs: ['Catering', 'Photography', 'Decoration', 'Sound System'] },
+            { id: 'c4', name: 'Construction', icon: '🏗️', subs: ['Civil Contractor', 'Electrician', 'Plumber', 'Painter'] },
+            { id: 'c5', name: 'Beauty & Wellness', icon: '💄', subs: ['Salon', 'Bridal Makeup', 'Spa & Massage'] },
+            { id: 'c6', name: 'Automotive', icon: '🚗', subs: ['Mechanic', 'Car Detailing', 'Towing'] },
+            { id: 'c7', name: 'Education', icon: '📚', subs: ['Home Tutor', 'Skill Trainer', 'Quran Teacher'] },
+            { id: 'c8', name: 'Fashion & Tailoring', icon: '✂️', subs: ['Mens Tailor', 'Ladies Boutique', 'Designer'] }];
+
+        const VENDORS = [
+            { id: 'v1', name: 'Ali Furniture House', icon: '🛋️', cat: 'Home & Interior', sub: 'Furniture', city: 'Karachi', area: 'Gulshan, DHA, Clifton', rating: 4.8, revs: 124, price: 'PKR 15,000+', resp: '~2 hrs', desc: 'Handcrafted premium furniture for homes & offices. Custom orders, wood polishing & complete interior solutions with 10+ years of experience.' },
+            { id: 'v2', name: 'CodeCraft Solutions', icon: '💻', cat: 'Technology', sub: 'Web Development', city: 'Lahore', area: 'Gulberg, DHA', rating: 4.9, revs: 87, price: 'PKR 50,000+', resp: '~1 hr', desc: 'Modern websites, e-commerce stores & custom software for growing businesses. SEO optimized & mobile-first.' },
+            { id: 'v3', name: 'Biryani Masters Catering', icon: '🍛', cat: 'Events & Catering', sub: 'Catering', city: 'Islamabad', area: 'F-7, Bahria', rating: 4.7, revs: 203, price: 'PKR 850/head', resp: '~3 hrs', desc: 'Full-service catering for weddings, corporate events & parties. Live BBQ, continental & desi menus.' },
+            { id: 'v4', name: 'SafeHome CCTV Experts', icon: '📹', cat: 'Technology', sub: 'CCTV & Security', city: 'Karachi', area: 'North Nazimabad', rating: 4.6, revs: 64, price: 'PKR 12,000+', resp: '~4 hrs', desc: 'Complete security solutions: CCTV installation, biometric locks & alarm systems with after-sales support.' },
+            { id: 'v5', name: 'Glow Bridal Studio', icon: '💍', cat: 'Beauty & Wellness', sub: 'Bridal Makeup', city: 'Lahore', area: 'Model Town', rating: 4.9, revs: 156, price: 'PKR 35,000+', resp: '~1 hr', desc: 'Award-winning bridal makeup, mehndi & party styling by certified artists using premium international products.' },
+            { id: 'v6', name: 'BuildRight Contractors', icon: '🏗️', cat: 'Construction', sub: 'Civil Contractor', city: 'Karachi', area: 'Scheme 33', rating: 4.5, revs: 78, price: 'PKR 2,500/sqft', resp: '~5 hrs', desc: 'Grey structure to finishing — complete house construction with transparent costing & weekly progress reports.' }];
+
+        const PRODUCTS = [
+            { id: 'p1', type: 'Product', name: 'Modern Sofa Set (7 Pieces)', price: 'PKR 85,000', on: true, desc: 'Imported fabric, solid sheesham frame, 5-year warranty.' },
+            { id: 'p2', type: 'Product', name: 'Study Table — Oak Finish', price: 'PKR 18,500', on: true, desc: 'Compact desk with drawers & cable management.' },
+            { id: 'p3', type: 'Product', name: 'Dining Table (6 Seater)', price: 'PKR 62,000', on: false, desc: 'Tempered glass top with wooden legs.' },
+            { id: 's1', type: 'Service', name: 'Full Interior Design Consultation', price: 'PKR 25,000 / project', on: true, desc: 'Complete 3D layout + material selection for one room.' },
+            { id: 's2', type: 'Service', name: 'Furniture Repair Home Visit', price: 'PKR 3,000 / visit', on: true, desc: 'Polishing, hinge & structural repair at your doorstep.' }];
+
+        const REQUESTS = [
+            { id: 'r1', from: 'Ahmed Raza', cat: 'Furniture', date: '2h ago', status: 'New', raw: 'AoA! Naye ghar ke liye 7 piece sofa set chahiye, modern style grey colour. Budget 80-90k, Gulshan mein 2 hafton ke andar delivery chahiye.', summary: 'Needs: 7-piece modern sofa set (grey) · Budget: PKR 80–90k · Delivery: Gulshan within 2 weeks.' },
+            { id: 'r2', from: 'Fatima Khan', cat: 'Custom Wardrobes', date: '1d ago', status: 'New', raw: 'Need built-in wardrobes for 3 bedrooms. Measurements are ready, want laminate finish. Please share quotation with timeline.', summary: 'Needs: 3 built-in wardrobes (laminate) · Measurements ready · Quotation + timeline requested.' },
+            { id: 'r3', from: 'Bilal Sheikh', cat: 'Office Furniture', date: '2d ago', status: 'Responded', raw: 'Setting up a new office for 12 staff. Need workstations, chairs and a reception desk. Bulk order.', summary: 'Bulk office setup: 12 workstations + chairs + reception desk · Corporate order.' }];
+
+        const QUOTES = [
+            { id: 'q1', to: 'Ahmed Raza', price: 'PKR 88,000', date: '1d ago', status: 'Accepted', items: '7-piece grey sofa set · Delivery included · 12 working days · 1-year warranty' },
+            { id: 'q2', to: 'Fatima Khan', price: 'PKR 135,000', date: '2d ago', status: 'Pending', items: '3 built-in wardrobes (laminate) · 18 working days · 50% advance' },
+            { id: 'q3', to: 'Usman Tariq', price: 'PKR 45,000', date: '4d ago', status: 'Rejected', items: 'TV console + side tables · 10 working days' }];
+
+        const BOOKINGS = [
+            { id: 'b1', from: 'Ahmed Raza', what: 'Sofa delivery & installation', date: 'Fri, 04 Oct', time: '11:00 AM', status: 'Accepted' },
+            { id: 'b2', from: 'Sana Malik', what: 'Interior consultation visit', date: 'Sat, 05 Oct', time: '04:30 PM', status: 'Pending' },
+            { id: 'b3', from: 'Bilal Sheikh', what: 'Office measurement visit', date: 'Mon, 30 Sep', time: '10:00 AM', status: 'Completed' }];
+
+        const REVIEWS = [
+            { id: 'rv1', name: 'Ahmed Raza', stars: 5, date: '2d ago', txt: 'Excellent quality sofa, exactly like the pictures. Team was professional and delivery was on time!' },
+            { id: 'rv2', name: 'Sana Malik', stars: 4, date: '1w ago', txt: 'Beautiful work but delivery was 2 days late. Overall happy with the finish.' },
+            { id: 'rv3', name: 'Omar Farooq', stars: 5, date: '2w ago', txt: 'Best furniture house in Karachi. The custom design was perfect for our lounge!' }];
+
+        const CONVS = [
+            { id: 1, name: 'Ahmed Raza', last: '2h ago', msgs: [{ t: 'them', x: 'Assalam-o-Alaikum! Sofa set ka shukriya, quality kamal ki hai 👌' }, { t: 'me', x: 'Wa alaikum assalam! Bohat shukriya, aap ka feedback hamare liye bohot mayne rakhta hai 😊' }] },
+            { id: 2, name: 'Fatima Khan', last: '1d ago', msgs: [{ t: 'them', x: 'Wardrobe quotation mil gaya, timeline 18 din theek hai?' }, { t: 'me', x: 'Ji haan, laminate finish ke sath 18 working days mein complete ho jayega.' }] },
+            { id: 3, name: 'Bilal Sheikh', last: '3d ago', msgs: [{ t: 'them', x: 'Office visit Monday 10 AM confirm hai?' }] }];
+
+        const APPS0 = [
+            { id: 'a1', vendor: 'Alizeh Textiles', owner: 'Syeda Alizeh', cat: 'Fashion & Tailoring', city: 'Karachi', cnic: '42101-1234567-8', date: 'Today', status: 'Pending' },
+            { id: 'a2', vendor: 'TechFix Repairs', owner: 'Hamza Ali', cat: 'Technology', city: 'Lahore', cnic: '35202-9876543-1', date: 'Today', status: 'Pending' },
+            { id: 'a3', vendor: 'Spice Route Caterers', owner: 'Kamran Ahmed', cat: 'Events & Catering', city: 'Islamabad', cnic: '61101-5551234-3', date: 'Yesterday', status: 'Pending' }];
+
+        const COMPLAINTS = [
+            { id: 'cp1', from: 'Ahmed Raza', vs: 'SafeHome CCTV Experts', issue: 'Delayed installation, no response for 3 days.', date: '1d ago', status: 'Open' },
+            { id: 'cp2', from: 'Hina Shah', vs: 'Biryani Masters Catering', issue: 'Order quantity was less than agreed.', date: '3d ago', status: 'Resolved' }];
+
+        const MYREQS0 = [
+            { id: 'mr1', vendor: 'Ali Furniture House', text: '7-piece modern grey sofa set, budget 80-90k, delivery in Gulshan.', date: '2d ago', status: 'Quoted', quote: { price: 'PKR 88,000', days: '12 working days', items: 'Delivery included · 1-year warranty' } },
+            { id: 'mr2', vendor: 'CodeCraft Solutions', text: 'E-commerce website for clothing brand with payment gateway.', date: '1w ago', status: 'Sent' }];
+        const MYBOOKS0 = [
+            { id: 'mb1', vendor: 'Ali Furniture House', what: 'Sofa delivery & installation', date: 'Fri, 04 Oct', time: '11:00 AM', status: 'Confirmed' }];
+
+        const AI_REPLIES = [
+            'Aap ke category mein weekend par requests 40% zyada aati hain — availability updated rakhein! 📈',
+            'Tip: 3+ portfolio images add karne se profile views ~45% barh jate hain. 📸',
+            'Aap ki average response time 2.1 hrs hai — category ke top 15% vendors mein shamil! ⚡',
+            'Reviews analysis: 87% positive, "quality" aur "on-time" sab se zyada mention hue. ⭐',
+            'Suggested pricing: aap jaise vendors sofa sets par PKR 82k–95k quote karte hain. 💰'];
+
+        const CAT_FIELDS = {
+            'Home & Interior': [{ k: 'style', label: 'Primary Style', opts: ['Modern', 'Classic', 'Industrial', 'Minimalist'] }, { k: 'leadTime', label: 'Average Lead Time (days)', ph: 'e.g. 14' }, { k: 'material', label: 'Main Material Used', ph: 'e.g. Sheesham wood, MDF' }],
+            'Technology': [{ k: 'techStack', label: 'Primary Tech Stack', ph: 'e.g. React, Node.js, Python' }, { k: 'teamSize', label: 'Team Size', opts: ['Solo', '2–5', '6–15', '15+'] }, { k: 'portfolio', label: 'Portfolio URL', ph: 'https://' }],
+            'Events & Catering': [{ k: 'cuisines', label: 'Cuisine Types', ph: 'e.g. Desi, Continental, BBQ' }, { k: 'minGuests', label: 'Minimum Guests', ph: 'e.g. 50' }, { k: 'ownEquip', label: 'Own Equipment?', opts: ['Yes — full setup', 'Partial', 'Venue must provide'] }],
+            'Beauty & Wellness': [{ k: 'speciality', label: 'Primary Speciality', opts: ['Bridal', 'Party', 'Hair', 'Skin Care'] }, { k: 'homeService', label: 'Home Service?', opts: ['Yes', 'No', 'Extra charges apply'] }, { k: 'brands', label: 'Brands Used', ph: 'e.g. MAC, Huda Beauty' }],
+            'Construction': [{ k: 'projType', label: 'Project Type', opts: ['Residential', 'Commercial', 'Both'] }, { k: 'yrsExp', label: 'Years of Experience', ph: 'e.g. 10' }, { k: 'architect', label: 'In-house Architect?', opts: ['Yes', 'No'] }],
+            'Healthcare': [{ k: 'regBody', label: 'Registered With', ph: 'e.g. PMDC, PDA' }, { k: 'emergency', label: 'Emergency Services?', opts: ['Yes', 'No'] }, { k: 'houseCall', label: 'House Calls?', opts: ['Yes', 'No', 'Extra charges'] }],
+            'Education': [{ k: 'subjects', label: 'Subjects / Skills', ph: 'e.g. Maths, English, Coding' }, { k: 'ageGroup', label: 'Age Group', opts: ['Primary (5–10)', 'Middle (11–14)', 'Matric/O-Level', 'Adults'] }, { k: 'mode', label: 'Teaching Mode', opts: ['In-Person', 'Online', 'Both'] }],
+            'Fashion & Tailoring': [{ k: 'gender', label: 'Clientele', opts: ['Men', 'Women', 'Both'] }, { k: 'turnAround', label: 'Turnaround Time', opts: ['3–5 days', '1–2 weeks', 'By appointment'] }, { k: 'bespoke', label: 'Bespoke/Custom?', opts: ['Yes', 'No'] }]
+        };
+
+        /* helpers */
+        const aiBizDesc = (n, c) => `Welcome to ${n} — a trusted name in ${c}. Our skilled team delivers premium quality, on-time service and transparent pricing for residential & commercial clients. Every project is completed with fine workmanship and complete customer satisfaction.`;
+        const aiQuoteBody = r => `Dear ${r.from || 'Customer'}, thank you for your requirement.\n\nScope: ${r.summary || 'As per your requirements'}\nPayment: 50% advance, 50% on completion\nIncludes 1-year workmanship warranty.\n\nBest regards,\nAli Furniture House`;
+        const fmtCnic = v => { const d = (v || '').replace(/\D/g, '').slice(0, 13); if (d.length > 12) return d.slice(0, 5) + '-' + d.slice(5, 12) + '-' + d[12]; if (d.length > 5) return d.slice(0, 5) + '-' + d.slice(5); return d; };
+
+        /* ═══════════ SHARED COMPONENTS ═══════════ */
+        const Stat = ({ icon, label, val }) => (
+            <div className="neu stat"><div className="ic neu-in">{icon}</div>
+                <div><div style={{ fontSize: 22, fontWeight: 800 }}>{val}</div><div className="small muted">{label}</div></div></div>);
+
+        const Bars = ({ data, alt }) => (
+            <div className="bars">{data.map(x => (
+                <div className={'bar' + (alt ? ' alt' : '')} key={x.d}><div className="b" style={{ height: x.v + '%' }} /><span>{x.d}</span></div>))}</div>);
+
+        const Modal = ({ title, children, onClose }) => (
+            <div className="mback" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+                <div className="neu modal">
+                    <div className="spread" style={{ marginBottom: 16 }}><h3>{title}</h3><button className="btn btn-sm" onClick={onClose}>✕</button></div>
+                    {children}</div></div>);
+
+        const UploadBox = ({ label, done, onClick }) => (
+            <div className={'upl' + (done ? ' done' : '')} onClick={onClick}>
+                <span className="big">{done ? '✅' : '📤'}</span>{done ? label + ' — uploaded' : label}</div>);
+
+        const Stars = ({ n }) => <span className="stars">{'★'.repeat(n)}{'☆'.repeat(5 - n)}</span>;
+
+        /* ═══════════ LANDING ═══════════ */
+        function Landing({ go }) {
+            return (<div>
+                <nav className="topnav">
+                    <div className="logo" style={{ margin: 0 }}><div className="lg">V</div><b>VendoSphere</b></div>
+                    <div className="row">
+                        <span className="linkish" onClick={() => go('login')}>Login</span>
+                        <button className="btn btn-p btn-sm" onClick={() => go('regVendor')}>Register as Vendor</button>
+                    </div></nav>
+
+                <header className="hero">
+                    <div>
+                        <span className="badge b-p">✨ AI-Powered Multi-Vendor Management</span>
+                        <h1 style={{ margin: '16px 0 14px' }}>Build Your <span className="grad">Verified</span> Digital Business Presence</h1>
+                        <p className="muted" style={{ lineHeight: 1.8, maxWidth: 480 }}>Register, verify your identity & business, create your Business Profile, manage products/services, and let AI handle summaries, quotations & insights.</p>
+                        <div className="row" style={{ margin: '22px 0 30px' }}>
+                            <button className="btn btn-p" onClick={() => go('regVendor')}>🚀 Register as Vendor</button>
+                            <button className="btn" onClick={() => go('c-home')}>🔍 Browse Vendors</button>
+                            <button className="btn" onClick={() => go('login')}>Login</button>
+                        </div>
+                        <div className="row" style={{ gap: 34 }}>
+                            <div className="hstat"><b>120+</b><span>Verified Vendors</span></div>
+                            <div className="hstat"><b>8+</b><span>Categories</span></div>
+                            <div className="hstat"><b>1.2k</b><span>Requests Handled</span></div>
+                        </div>
+                    </div>
+                    <div className="col" style={{ maxWidth: 380 }}>
+                        <div className="neu card" style={{ transform: 'rotate(-2deg)' }}>
+                            <div className="spread"><div className="row" style={{ gap: 10 }}><div className="vlogo neu-in">🛋️</div><div><b>Ali Furniture House</b><div className="small muted">Karachi</div></div></div><span className="badge b-g">✓ Verified</span></div>
+                            <div className="prog" style={{ margin: '16px 0 8px' }}><div style={{ width: '75%' }} /></div>
+                            <div className="small muted">Profile completion: 75%</div>
+                        </div>
+                        <div className="neu card ai-box" style={{ transform: 'rotate(2deg)', marginLeft: 30 }}>
+                            <div className="ai-tag">✨ AI INSIGHT</div>
+                            <p className="small" style={{ lineHeight: 1.6 }}>Weekend par furniture requests 40% barhti hain — apni availability update karein!</p>
+                        </div>
+                        <div className="neu stat" style={{ transform: 'rotate(-1deg)', marginRight: 40 }}>
+                            <div className="ic neu-in">📥</div><div><div style={{ fontWeight: 800, fontSize: 18 }}>5 New Requests</div><div className="small muted">AI summaries ready</div></div>
+                        </div>
+                    </div>
+                </header>
+
+                <section className="sect" id="cats">
+                    <h2>Browse Categories</h2>
+                    <p className="muted" style={{ marginBottom: 22 }}>Category-based vendor ecosystem — har category ki apni verification requirements.</p>
+                    <div className="grid g4">
+                        {CATS.map(c => (
+                            <button className="catcard" key={c.id} onClick={() => go('c-home')}>
+                                <span className="em">{c.icon}</span><b>{c.name}</b><div className="small muted">{c.subs.length} subcategories</div>
+                            </button>))}
+                    </div>
+                </section>
+
+                <section className="sect" id="how" style={{ paddingTop: 0 }}>
+                    <h2>How It Works</h2>
+                    <p className="muted" style={{ marginBottom: 22 }}>Simple 4-step verified vendor lifecycle.</p>
+                    <div className="steps4">
+                        {[['🪪', 'Register & Verify', 'CNIC, documents & business info submit karein, admin review karega.'], ['🏢', 'Build Business Profile', 'Products, services, pricing & service areas add karein.'], ['🤖', 'Use AI Assistance', 'Descriptions, summaries, quotations & insights — AI powered.'], ['📥', 'Get Requests', 'Requirements receive karein, quote bhejein, bookings handle karein.']].map((s, i) => (
+                            <div className="neu card" key={i}>
+                                <div className="spread"><div className="ic neu-in">{s[0]}</div><span className="badge b-p">Step {i + 1}</span></div>
+                                <h3 style={{ margin: '14px 0 6px' }}>{s[1]}</h3><p className="small muted" style={{ lineHeight: 1.6 }}>{s[2]}</p>
+                            </div>))}
+                    </div>
+                </section>
+
+                <footer className="foot">
+                    <span>© 2026 VendoSphere — AI-Powered Vendor Management Platform</span>
+                    <span>Static Prototype · React + Neumorphism</span>
+                </footer>
+            </div>);
+        }
+
+        /* ═══════════ LOGIN ═══════════ */
+        function Login({ go, login }) {
+            const [role, setRole] = useState('vendor');
+            const [email, setEmail] = useState('');
+            const [pass, setPass] = useState('');
+            const ROLES = [['vendor', '🏪', 'Vendor'], ['customer', '👤', 'Customer'], ['admin', '🛡️', 'Admin']];
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                    <div className="neu card mcenter" style={{ width: '100%', maxWidth: 430, padding: '38px 32px' }}>
+                        <div className="ic neu-in mcenter" style={{ margin: '0 auto 14px', fontSize: 24, color: 'var(--accent)' }}>V</div>
+                        <h2>Welcome Back</h2>
+                        <p className="small muted" style={{ margin: '4px 0 24px' }}>AI-Powered Vendor Management Platform</p>
+                        <div className="neu-in row" style={{ padding: 6, gap: 4, marginBottom: 22 }}>
+                            {ROLES.map(r => (
+                                <button key={r[0]} className={'chip' + (role === r[0] ? ' on' : '')} style={{ flex: 1, boxShadow: 'none', background: role === r[0] ? '' : 'transparent' }} onClick={() => setRole(r[0])}>
+                                    {r[1]} {r[2]}
+                                </button>))}
+                        </div>
+                        <div style={{ textAlign: 'left' }}>
+                            <div className="inp neu-in"><span className="prefix">📧</span><input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email address" /></div>
+                            <div className="inp neu-in"><span className="prefix">🔒</span><input type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder="Password" /></div>
+                        </div>
+                        <button className="btn btn-p" style={{ width: '100%', marginTop: 6 }} onClick={() => login(role)}>Login as {role}</button>
+                        <div className="small muted" style={{ marginTop: 18, lineHeight: 1.7 }}>
+                            New vendor? <span className="linkish" onClick={() => go('regVendor')}>Create vendor account</span><br />
+                            Customer? <span className="linkish" onClick={() => go('regCustomer')}>Customer signup</span>
+                            <div style={{ marginTop: 8, opacity: .75 }}>💡 Demo: koi bhi email/password chalega</div>
+                        </div>
+                        <button className="btn btn-xs" style={{ marginTop: 16 }} onClick={() => go('landing')}>← Back to Home</button>
+                    </div></div>);
+        }
+
+        /* ═══════════ VENDOR REGISTRATION WIZARD ═══════════ */
+        const WSTEPS = [['👤', 'Account'], ['🪪', 'Identity'], ['🗂️', 'Category'], ['🏢', 'Business'], ['📄', 'Documents'], ['🎖️', 'Certification'], ['✅', 'Review']];
+        function RegVendor({ go, onSubmit, say }) {
+            const [s, setS] = useState(0);
+            const [f, setF] = useState({ name: '', email: '', phone: '', pass: '', cnic: '', cat: null, sub: null, biz: '', city: '', area: '', hours: '9:00 AM – 6:00 PM', desc: '', terms: false });
+            const [ups, setUps] = useState({});
+            const [err, setErr] = useState('');
+            const set = (k, v) => setF(x => ({ ...x, [k]: v }));
+            const up = k => { setUps(u => ({ ...u, [k]: !u[k] })); if (!ups[k]) say('📎 File uploaded (demo)'); };
+            const selCat = c => { set('cat', c); set('sub', null); };
+            const next = () => {
+                if (s === 0 && (!f.name || !f.email || !f.phone || f.pass.length < 4)) return setErr('Sab fields fill karein (password min 4 chars).');
+                if (s === 1 && (!/^\d{5}-\d{7}-\d$/.test(f.cnic) || !ups.cnicF || !ups.cnicB)) return setErr('Valid CNIC (#####-#######-#) likhein aur dono sides upload karein.');
+                if (s === 2 && (!f.cat || !f.sub)) return setErr('Category aur subcategory select karein.');
+                if (s === 3 && (!f.biz || !f.city || !f.desc)) return setErr('Business name, city aur description required hain.');
+                if (s === 4 && !ups.bizDoc) return setErr('Kam az kam business document upload karein.');
+                setErr(''); setS(Math.min(s + 1, 6));
+            };
+            const submit = () => { if (!f.terms) return setErr('Terms accept karein phir submit karein.'); onSubmit(f); };
+            return (
+                <div style={{ minHeight: '100vh', padding: '26px 16px' }}>
+                    <div className="neu card" style={{ maxWidth: 720, margin: '0 auto' }}>
+                        <div className="spread" style={{ marginBottom: 20 }}>
+                            <div><h2 className="h">Vendor Registration</h2><div className="small muted">Step {s + 1} of 7 — {WSTEPS[s][1]}</div></div>
+                            <button className="btn btn-xs" onClick={() => go('landing')}>✕ Cancel</button>
+                        </div>
+                        <div className="steps">{WSTEPS.map((st, i) => (
+                            <div key={i} className={'step' + (i === s ? ' act' : i < s ? ' done' : '')}><div className="dot">{i < s ? '✓' : st[0]}</div>{st[1]}</div>))}</div>
+
+                        {s === 0 && <div style={{ maxWidth: 420, margin: '0 auto' }}>
+                            <div className="inp neu-in"><span className="prefix">👤</span><input value={f.name} onChange={e => set('name', e.target.value)} placeholder="Full name (as per CNIC)" /></div>
+                            <div className="inp neu-in"><span className="prefix">📧</span><input value={f.email} onChange={e => set('email', e.target.value)} placeholder="Email address" /></div>
+                            <div className="inp neu-in"><span className="prefix">📱</span><input value={f.phone} onChange={e => set('phone', e.target.value)} placeholder="Phone number" /></div>
+                            <div className="inp neu-in"><span className="prefix">🔒</span><input type="password" value={f.pass} onChange={e => set('pass', e.target.value)} placeholder="Password" /></div>
+                            <div className="small muted mcenter">📧 Phone/email verification demo mein auto-simulated hai.</div>
+                        </div>}
+
+                        {s === 1 && <div style={{ maxWidth: 460, margin: '0 auto' }}>
+                            <label className="lbl">CNIC Number</label>
+                            <div className="inp neu-in"><span className="prefix">🪪</span><input value={f.cnic} onChange={e => set('cnic', fmtCnic(e.target.value))} placeholder="42101-1234567-8" />
+                                {f.cnic && <span className={'badge ' + (/^\d{5}-\d{7}-\d$/.test(f.cnic) ? 'b-g' : 'b-r')}>{/^\d{5}-\d{7}-\d$/.test(f.cnic) ? 'Valid' : 'Invalid'}</span>}</div>
+                            <label className="lbl">CNIC Images</label>
+                            <div className="grid g2">
+                                <UploadBox label="CNIC Front" done={ups.cnicF} onClick={() => up('cnicF')} />
+                                <UploadBox label="CNIC Back" done={ups.cnicB} onClick={() => up('cnicB')} />
+                            </div>
+                            <div className="small muted" style={{ marginTop: 12 }}>🔒 Documents sirf admin review ke liye accessible hain.</div>
+                        </div>}
+
+                        {s === 2 && <div>
+                            <div className="ai-box" style={{ marginBottom: 18 }}>
+                                <div className="ai-tag">✨ AI CATEGORY SUGGESTION</div>
+                                <div className="row"><span className="small">AI ke mutabiq aap ke liye behtareen category: <b>{CATS[0].name}</b></span>
+                                    <button className="btn btn-xs btn-p" onClick={() => selCat(CATS[0])}>Apply</button></div>
+                            </div>
+                            <label className="lbl">Select Category</label>
+                            <div className="grid g4" style={{ marginBottom: 18 }}>
+                                {CATS.map(c => (
+                                    <button key={c.id} className={'chip' + (f.cat && f.cat.name === c.name ? ' on' : '')} onClick={() => selCat(c)} style={{ borderRadius: 14, padding: '14px 10px' }}>
+                                        <div style={{ fontSize: 22 }}>{c.icon}</div>{c.name}
+                                    </button>))}
+                            </div>
+                            {f.cat && <div><label className="lbl">Select Subcategory</label>
+                                <div className="row">{f.cat.subs.map(sc => (
+                                    <button key={sc} className={'chip' + (f.sub === sc ? ' on' : '')} onClick={() => set('sub', sc)}>{sc}</button>))}</div></div>}
+                        </div>}
+
+                        {s === 3 && <div style={{ maxWidth: 520, margin: '0 auto' }}>
+                            <label className="lbl">Business Name</label>
+                            <div className="inp neu-in"><span className="prefix">🏢</span><input value={f.biz} onChange={e => set('biz', e.target.value)} placeholder="e.g. Ali Furniture House" /></div>
+                            <div className="grid g2">
+                                <div><label className="lbl">City</label>
+                                    <div className="inp neu-in"><select value={f.city} onChange={e => set('city', e.target.value)}><option value="">Select city</option>{['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar', 'Quetta'].map(c => <option key={c}>{c}</option>)}</select></div></div>
+                                <div><label className="lbl">Working Hours</label>
+                                    <div className="inp neu-in"><select value={f.hours} onChange={e => set('hours', e.target.value)}>{['9:00 AM – 6:00 PM', '10:00 AM – 8:00 PM', '24/7 Available', 'By Appointment'].map(h => <option key={h}>{h}</option>)}</select></div></div>
+                            </div>
+                            <label className="lbl">Service Area</label>
+                            <div className="inp neu-in"><span className="prefix">📍</span><input value={f.area} onChange={e => set('area', e.target.value)} placeholder="e.g. Gulshan, DHA, Clifton" /></div>
+                            <label className="lbl">Business Description</label>
+                            <div className="inp neu-in" style={{ display: 'block' }}><textarea style={{ width: '100%' }} value={f.desc} onChange={e => set('desc', e.target.value)} placeholder="Describe your business..." /></div>
+                            <div className="row"><button className="btn btn-xs btn-p" onClick={() => { set('desc', aiBizDesc(f.biz || 'Your Business', f.cat ? f.cat.name : 'your industry')); say('✨ AI ne description generate ki!'); }}>✨ AI Generate Description</button>
+                                {f.desc && <span className="small muted">AI text — aap edit kar sakte hain</span>}</div>
+                            {f.cat && CAT_FIELDS[f.cat.name] && <div style={{ marginTop: 18 }}>
+                                <div className="ai-box" style={{ marginBottom: 14 }}><div className="ai-tag">📋 CATEGORY-SPECIFIC FIELDS</div>
+                                    <p className="small" style={{ lineHeight: 1.5 }}><b>{f.cat.name}</b> category ke liye kuch extra information required hai.</p></div>
+                                <div className="grid g2">{CAT_FIELDS[f.cat.name].map(field => (
+                                    <div key={field.k}><label className="lbl">{field.label}</label>
+                                        <div className="inp neu-in">{field.opts
+                                            ? <select value={f[field.k] || ''} onChange={e => set(field.k, e.target.value)}><option value="">Select...</option>{field.opts.map(o => <option key={o}>{o}</option>)}</select>
+                                            : <input value={f[field.k] || ''} onChange={e => set(field.k, e.target.value)} placeholder={field.ph} />}</div></div>))}
+                                </div></div>}
+                        </div>}
+
+                        {s === 4 && <div style={{ maxWidth: 520, margin: '0 auto' }}>
+                            <label className="lbl">Required Documents</label>
+                            <div className="grid g2">
+                                <UploadBox label="Business Registration / License" done={ups.bizDoc} onClick={() => up('bizDoc')} />
+                                <UploadBox label="NTN Certificate (optional)" done={ups.ntn} onClick={() => up('ntn')} />
+                            </div>
+                            <label className="lbl" style={{ marginTop: 16 }}>Workspace Photos (optional)</label>
+                            <div className="grid g2">
+                                <UploadBox label="Shop / Office Photo" done={ups.photo1} onClick={() => up('photo1')} />
+                                <UploadBox label="Work Sample Photo" done={ups.photo2} onClick={() => up('photo2')} />
+                            </div>
+                            <div className="small muted" style={{ marginTop: 12 }}>📄 PNG, JPG, PDF — max 5MB (demo)</div>
+                        </div>}
+
+                        {s === 5 && <div style={{ maxWidth: 520, margin: '0 auto' }}>
+                            <label className="lbl">Professional Certifications (optional — category-specific)</label>
+                            <div className="grid g2">
+                                <UploadBox label="Professional Certification" done={ups.cert1} onClick={() => up('cert1')} />
+                                <UploadBox label="Trade License / Membership" done={ups.cert2} onClick={() => up('cert2')} />
+                            </div>
+                            <div className="ai-box" style={{ marginTop: 18 }}>
+                                <div className="ai-tag">✨ AI NOTE</div>
+                                <p className="small" style={{ lineHeight: 1.6 }}><b>{f.cat ? f.cat.name : 'Selected'}</b> category ke liye certification recommended hai, lekin required nahi. Admin review mein help karega.</p>
+                            </div>
+                        </div>}
+
+                        {s === 6 && <div>
+                            <label className="lbl">Application Review</label>
+                            <div className="neu-in pad" style={{ marginBottom: 16 }}>
+                                {[['Name', f.name], ['Email', f.email], ['Phone', f.phone], ['CNIC', f.cnic], ['Category', (f.cat ? f.cat.name : '—') + ' → ' + (f.sub || '—')], ['Business', f.biz], ['City', f.city], ['Service Area', f.area || '—'], ['Hours', f.hours], ['Documents', [ups.bizDoc && 'Business Doc', ups.ntn && 'NTN', ups.photo1 && 'Shop Photo', ups.photo2 && 'Sample'].filter(Boolean).join(', ') || '—'], ['Certifications', [ups.cert1 && 'Certification', ups.cert2 && 'Membership'].filter(Boolean).join(', ') || 'None']].map(r => (
+                                    <div key={r[0]} className="spread small" style={{ padding: '7px 0', borderBottom: '1px solid rgba(163,177,198,.3)' }}><span className="muted">{r[0]}</span><b style={{ textAlign: 'right' }}>{r[1]}</b></div>))}
+                            </div>
+                            <label className="row small" style={{ cursor: 'pointer', gap: 10, marginBottom: 6 }}>
+                                <input type="checkbox" checked={f.terms} onChange={e => set('terms', e.target.checked)} />
+                                Main confirm karta hoon ke di gayi maloomat sahih hain aur platform terms accept karta hoon.
+                            </label>
+                        </div>}
+
+                        {err && <div className="banner warn" style={{ marginTop: 16, marginBottom: 0 }}>⚠️ {err}</div>}
+                        <div className="spread" style={{ marginTop: 22 }}>
+                            <button className="btn" disabled={s === 0} onClick={() => { setErr(''); setS(s - 1); }}>← Back</button>
+                            {s < 6 ? <button className="btn btn-p" onClick={next}>Next →</button>
+                                : <button className="btn btn-g" onClick={submit}>🚀 Submit Application</button>}
+                        </div>
+                    </div></div>);
+        }
+
+        /* ═══════════ CUSTOMER REGISTER ═══════════ */
+        function RegCustomer({ go, say }) {
+            const [f, setF] = useState({ name: '', email: '', phone: '', pass: '' });
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                    <div className="neu card" style={{ width: '100%', maxWidth: 430 }}>
+                        <h2 className="mcenter">Create Customer Account</h2>
+                        <p className="small muted mcenter" style={{ margin: '4px 0 20px' }}>Find & contact verified vendors</p>
+                        <div className="inp neu-in"><span className="prefix">👤</span><input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} placeholder="Full name" /></div>
+                        <div className="inp neu-in"><span className="prefix">📧</span><input value={f.email} onChange={e => setF({ ...f, email: e.target.value })} placeholder="Email" /></div>
+                        <div className="inp neu-in"><span className="prefix">📱</span><input value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} placeholder="Phone" /></div>
+                        <div className="inp neu-in"><span className="prefix">🔒</span><input type="password" value={f.pass} onChange={e => setF({ ...f, pass: e.target.value })} placeholder="Password" /></div>
+                        <button className="btn btn-p" style={{ width: '100%' }} onClick={() => { say('Account created 🎉'); go('c-home'); }}>Sign Up</button>
+                        <p className="small muted mcenter" style={{ marginTop: 14 }}>Already have an account? <span className="linkish" onClick={() => go('login')}>Login</span></p>
+                    </div></div>);
+        }
+
+        /* ═══════════ VERIFICATION PENDING ═══════════ */
+        function Verifying({ status, go }) {
+            const done = status === 'verified';
+            return (
+                <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+                    <div className="neu card mcenter" style={{ maxWidth: 680, width: '100%', padding: '40px 34px' }}>
+                        <div className="ic neu-in mcenter" style={{ margin: '0 auto 16px', fontSize: 26 }}>{done ? '🎉' : '🪪'}</div>
+                        <h2>{done ? 'Application Approved!' : 'Application Submitted'}</h2>
+                        <p className="small muted" style={{ margin: '6px 0 28px' }}>Vendor Verification Status</p>
+                        <div className="steps" style={{ maxWidth: 560, margin: '0 auto 26px' }}>
+                            <div className="step done"><div className="dot">✓</div>Submitted</div>
+                            <div className={'step ' + (done ? 'done' : 'act pulse')}><div className="dot">{done ? '✓' : '⏳'}</div>Admin Review</div>
+                            <div className={'step ' + (done ? 'done' : '')}><div className="dot">{done ? '🎉' : '🕐'}</div>Decision</div>
+                        </div>
+                        {done
+                            ? <div><div className="banner ok" style={{ justifyContent: 'center' }}>✅ Mubarak ho! Aap ki verification complete ho gayi — ab Vendor Dashboard access karein.</div>
+                                <button className="btn btn-p" onClick={() => go('login')}>Login to Vendor Dashboard →</button></div>
+                            : <div><p className="small muted" style={{ lineHeight: 1.8, maxWidth: 440, margin: '0 auto 18px' }}>
+                                Aap ki application <b>admin review</b> ke under hai. Admin aap ka CNIC, business documents aur certifications verify karega (1–2 working days).<br /><br />
+                                💡 <b>Demo tip:</b> Admin portal mein login kar ke apni application approve karein!</p>
+                                <button className="btn btn-p" onClick={() => go('login')}>Go to Admin Login 🛡️</button></div>}
+                    </div></div>);
+        }
+
+        /* ═══════════ VENDOR PORTAL ═══════════ */
+        const VNAV = [['dash', '📊', 'Dashboard'], ['business', '🏢', 'My Business'], ['products', '📦', 'Products & Services'], ['requests', '📥', 'Requests'], ['quotes', '📄', 'Quotations'], ['bookings', '📅', 'Bookings'], ['messages', '💬', 'Messages'], ['reviews', '⭐', 'Reviews'], ['analytics', '📈', 'Analytics'], ['ai', '🤖', 'AI Assistant'], ['notifications', '🔔', 'Notifications']];
+
+        function VendorPortal({ page, go, status, say }) {
+            const [reqs, setReqs] = useState(REQUESTS);
+            const [quotes, setQuotes] = useState(QUOTES);
+            const [bookings, setBookings] = useState(BOOKINGS);
+            const [prods, setProds] = useState(PRODUCTS);
+            const [draft, setDraft] = useState(null);
+            const title = Object.fromEntries(VNAV.map(n => [n[0], n[2]]))[page];
+            const openQuote = r => { setDraft(r); go('v-quotes'); };
+            return (
+                <div className="portal">
+                    <aside className="side">
+                        <div className="logo"><div className="lg">V</div><div><b>VendoSphere</b><div className="small muted">Vendor Portal</div></div></div>
+                        {VNAV.map(n => (
+                            <button key={n[0]} className={'slink' + (page === n[0] ? ' act' : '')} onClick={() => go('v-' + n[0])}>{n[1]} {n[2]}</button>))}
+                        <div style={{ marginTop: 'auto', paddingTop: 14 }}>
+                            <div className="neu-in pad" style={{ marginBottom: 10, padding: 14 }}>
+                                <div className="small muted" style={{ marginBottom: 6 }}>Verification Status</div>
+                                {status === 'pending' ? <span className="badge b-y">🟡 Under Review</span> : <span className="badge b-g">✓ Verified</span>}
+                            </div>
+                            <button className="btn btn-sm" style={{ width: '100%' }} onClick={() => go('login')}>↩ Logout</button>
+                        </div>
+                    </aside>
+                    <main className="main">
+                        <div className="topbar">
+                            <div><h2 className="h">{title}</h2><div className="small muted">Welcome back, Alizeh 👋 · Ali Furniture House</div></div>
+                            <div className="row">
+                                <div className="inp neu-in" style={{ marginBottom: 0, width: 210 }}><span className="prefix">🔍</span><input placeholder="Search..." /></div>
+                                <div className="avatar">A</div>
+                            </div>
+                        </div>
+                        {page === 'dash' && <VDash status={status} go={go} />}
+                        {page === 'business' && <VBusiness say={say} />}
+                        {page === 'products' && <VProducts prods={prods} setProds={setProds} say={say} />}
+                        {page === 'requests' && <VRequests reqs={reqs} setReqs={setReqs} bookings={bookings} setBookings={setBookings} openQuote={openQuote} say={say} />}
+                        {page === 'quotes' && <VQuotes quotes={quotes} setQuotes={setQuotes} draft={draft} setDraft={setDraft} say={say} />}
+                        {page === 'bookings' && <VBookings bookings={bookings} setBookings={setBookings} say={say} />}
+                        {page === 'messages' && <VMessages say={say} />}
+                        {page === 'reviews' && <VReviews say={say} />}
+                        {page === 'analytics' && <VAnalytics />}
+                        {page === 'ai' && <VAI />}
+                        {page === 'notifications' && <VNotifications say={say} />}
+                    </main></div>);
+        }
+
+        function VDash({ status, go }) {
+            return (<div>
+                {status === 'pending' && <div className="banner warn">🟡 Aap ki verification under review hai — approval ke baad poori access milegi.</div>}
+                <div className="grid g4" style={{ marginBottom: 18 }}>
+                    <Stat icon="📥" label="New Requests" val="5" />
+                    <Stat icon="📄" label="Pending Quotes" val="3" />
+                    <Stat icon="📅" label="Active Bookings" val="2" />
+                    <Stat icon="⭐" label="Avg Rating" val="4.8" />
+                </div>
+                <div className="split" style={{ marginBottom: 18 }}>
+                    <div className="neu card">
+                        <div className="spread"><h3>Profile Completion</h3><span className="badge b-p">75%</span></div>
+                        <div className="prog" style={{ margin: '14px 0 18px' }}><div style={{ width: '75%' }} /></div>
+                        {[['✅', 'Business information', 1], ['✅', 'Products & services', 1], ['✅', 'Service areas', 1], ['⬜', 'Portfolio images (add 3+)', 0], ['⬜', 'Certifications upload', 0]].map((c, i) => (
+                            <div key={i} className="spread small" style={{ padding: '8px 0', borderBottom: '1px solid rgba(163,177,198,.3)' }}><span>{c[0]} {c[1]}</span>{c[2] && <span className="badge b-g">Done</span>}</div>))}
+                        <button className="btn btn-sm" style={{ marginTop: 14 }} onClick={() => go('v-business')}>Complete Profile →</button>
+                    </div>
+                    <div className="neu card ai-box">
+                        <div className="ai-tag">✨ AI BUSINESS INSIGHT</div>
+                        <p style={{ fontSize: 13, lineHeight: 1.7 }}>Is week aap ko <b>40% zyada requests</b> mili hain. Furniture queries weekend peak karti hain — availability updated rakhein!</p>
+                        <button className="btn btn-sm" style={{ marginTop: 14 }} onClick={() => go('v-ai')}>Open AI Assistant</button>
+                    </div>
+                </div>
+                <div className="neu card">
+                    <div className="spread" style={{ marginBottom: 14 }}><h3>Recent Requests</h3><button className="btn btn-xs" onClick={() => go('v-requests')}>View All →</button></div>
+                    {REQUESTS.slice(0, 3).map(r => (
+                        <div key={r.id} className="spread" style={{ padding: '11px 0', borderBottom: '1px solid rgba(163,177,198,.3)' }}>
+                            <div className="row" style={{ gap: 11 }}><div className="avatar" style={{ width: 36, height: 36, minWidth: 36, fontSize: 14 }}>{r.from[0]}</div>
+                                <div><b className="small">{r.from}</b><div className="small muted">{r.cat} · {r.date}</div></div></div>
+                            <span className={'badge ' + (r.status === 'New' ? 'b-y' : 'b-g')}>{r.status}</span>
+                        </div>))}
+                </div>
+            </div>);
+        }
+
+        function VBusiness({ say }) {
+            const [f, setF] = useState({ name: 'Ali Furniture House', cat: 'Home & Interior', city: 'Karachi', area: 'Gulshan, DHA, Clifton', hours: '9:00 AM – 6:00 PM', desc: 'Handcrafted premium furniture for homes & offices. Custom orders, wood polishing & complete interior solutions with 10+ years of experience.' });
+            const set = (k, v) => setF(x => ({ ...x, [k]: v }));
+            return (
+                <div className="split">
+                    <div className="neu card">
+                        <h3 style={{ marginBottom: 16 }}>Business Information</h3>
+                        <label className="lbl">Business Name</label>
+                        <div className="inp neu-in"><span className="prefix">🏢</span><input value={f.name} onChange={e => set('name', e.target.value)} /></div>
+                        <div className="grid g2">
+                            <div><label className="lbl">Category</label><div className="inp neu-in"><select value={f.cat} onChange={e => set('cat', e.target.value)}>{CATS.map(c => <option key={c.id}>{c.name}</option>)}</select></div></div>
+                            <div><label className="lbl">City</label><div className="inp neu-in"><select value={f.city} onChange={e => set('city', e.target.value)}>{['Karachi', 'Lahore', 'Islamabad'].map(c => <option key={c}>{c}</option>)}</select></div></div>
+                        </div>
+                        <label className="lbl">Service Areas</label>
+                        <div className="inp neu-in"><span className="prefix">📍</span><input value={f.area} onChange={e => set('area', e.target.value)} /></div>
+                        <label className="lbl">Working Hours</label>
+                        <div className="inp neu-in"><span className="prefix">🕐</span><select value={f.hours} onChange={e => set('hours', e.target.value)}>{['9:00 AM – 6:00 PM', '10:00 AM – 8:00 PM', '24/7 Available'].map(h => <option key={h}>{h}</option>)}</select></div>
+                        <label className="lbl">Description</label>
+                        <div className="inp neu-in" style={{ display: 'block' }}><textarea style={{ width: '100%' }} value={f.desc} onChange={e => set('desc', e.target.value)} /></div>
+                        <button className="btn btn-xs btn-p" onClick={() => { set('desc', aiBizDesc(f.name, f.cat)); say('✨ AI regenerated description'); }}>✨ AI Regenerate</button>
+                        <div className="hr" />
+                        <button className="btn btn-g" onClick={() => say('Business profile saved ✅')}>💾 Save Changes</button>
+                    </div>
+                    <div className="sticky">
+                        <h3 style={{ marginBottom: 12 }}>Live Preview 👁️</h3>
+                        <div className="neu card">
+                            <div className="spread"><div className="vlogo neu-in">🛋️</div><span className="badge b-g">✓ Verified</span></div>
+                            <h3 style={{ margin: '12px 0 2px' }}>{f.name}</h3>
+                            <div className="small muted">{f.cat} · {f.city}</div>
+                            <div style={{ margin: '8px 0' }}><Stars n={5} /></div>
+                            <p className="small" style={{ lineHeight: 1.7 }}>{f.desc}</p>
+                            <div className="hr" />
+                            <div className="row" style={{ gap: 8 }}>{f.area.split(', ').map(a => <span key={a} className="badge b-n">📍 {a}</span>)}</div>
+                            <div className="row small muted" style={{ marginTop: 12, gap: 8 }}>🕐 {f.hours} · ⚡ Responds ~2 hrs</div>
+                        </div></div></div>);
+        }
+
+        function VProducts({ prods, setProds, say }) {
+            const [flt, setFlt] = useState('All');
+            const [open, setOpen] = useState(false);
+            const [nf, setNf] = useState({ type: 'Product', name: '', price: '', desc: '' });
+            const list = prods.filter(p => flt === 'All' || p.type === flt);
+            const add = () => { if (!nf.name || !nf.price) return say('⚠️ Name aur price required'); setProds([{ id: 'x' + Date.now(), on: true, ...nf, price: 'PKR ' + nf.price }, ...prods]); setOpen(false); setNf({ type: 'Product', name: '', price: '', desc: '' }); say('Listing added ✅'); };
+            return (<div>
+                <div className="spread" style={{ marginBottom: 16 }}>
+                    <div className="row">{['All', 'Product', 'Service'].map(x => <button key={x} className={'chip' + (flt === x ? ' on' : '')} onClick={() => setFlt(x)}>{x === 'All' ? 'All' : x + 's'}</button>)}</div>
+                    <button className="btn btn-p btn-sm" onClick={() => setOpen(true)}>+ Add New</button>
+                </div>
+                <div className="grid g2">
+                    {list.map(p => (
+                        <div className="neu card" key={p.id}>
+                            <div className="spread"><div className="row" style={{ gap: 11 }}><div className="ic neu-in">{p.type === 'Product' ? '📦' : '🛠️'}</div>
+                                <div><b>{p.name}</b><div className="small muted">{p.type} · <b style={{ color: 'var(--accent)' }}>{p.price}</b></div></div></div>
+                                <span className={'badge ' + (p.on ? 'b-g' : 'b-n')}>{p.on ? 'Active' : 'Inactive'}</span></div>
+                            <p className="small muted" style={{ margin: '10px 0 14px', lineHeight: 1.6 }}>{p.desc}</p>
+                            <div className="row"><button className="btn btn-xs" onClick={() => setProds(ps => ps.map(x => x.id === p.id ? { ...x, on: !x.on } : x))}>{p.on ? '⏸ Deactivate' : '▶ Activate'}</button>
+                                <button className="btn btn-xs btn-r" onClick={() => setProds(ps => ps.filter(x => x.id !== p.id))}>🗑 Delete</button></div>
+                        </div>))}
+                </div>
+                {open && <Modal title="Add Product / Service" onClose={() => setOpen(false)}>
+                    <label className="lbl">Type</label>
+                    <div className="row" style={{ marginBottom: 12 }}>{['Product', 'Service'].map(t => <button key={t} className={'chip' + (nf.type === t ? ' on' : '')} onClick={() => setNf({ ...nf, type: t })}>{t}</button>)}</div>
+                    <label className="lbl">Name</label>
+                    <div className="inp neu-in"><input value={nf.name} onChange={e => setNf({ ...nf, name: e.target.value })} placeholder="e.g. Modern Sofa Set" /></div>
+                    <label className="lbl">Price (PKR)</label>
+                    <div className="inp neu-in"><input value={nf.price} onChange={e => setNf({ ...nf, price: e.target.value })} placeholder="85,000" /></div>
+                    <label className="lbl">Description</label>
+                    <div className="inp neu-in" style={{ display: 'block' }}><textarea style={{ width: '100%' }} value={nf.desc} onChange={e => setNf({ ...nf, desc: e.target.value })} placeholder="Description..." /></div>
+                    <button className="btn btn-xs btn-p" onClick={() => setNf({ ...nf, desc: nf.name + ', crafted with premium materials and fine attention to detail. Designed for durability and style — comes with quality assurance and excellent after-sales support.' })}>✨ AI Generate</button>
+                    <div className="hr" /><button className="btn btn-g" style={{ width: '100%' }} onClick={add}>Add Listing</button>
+                </Modal>}
+            </div>);
+        }
+
+        function VRequests({ reqs, setReqs, bookings, setBookings, openQuote, say }) {
+            const act = (id, ok, req) => {
+                setReqs(rs => rs.map(r => r.id === id ? { ...r, status: ok ? 'Responded' : 'Declined' } : r));
+                if (ok && req) {
+                    setBookings(bs => [{ id: 'bk' + Date.now(), from: req.from, what: req.cat + ' consultation', date: 'To be scheduled', time: '—', status: 'Pending' }, ...bs]);
+                    say('Request accepted ✅ — booking automatically created in Bookings tab');
+                }
+                else if (!ok) say('Request declined');
+            };
+            return (
+                <div className="grid g2">
+                    {reqs.map(r => (
+                        <div className="neu card" key={r.id}>
+                            <div className="spread">
+                                <div className="row" style={{ gap: 11 }}><div className="avatar">{r.from[0]}</div>
+                                    <div><b>{r.from}</b><div className="small muted">{r.cat} · {r.date}</div></div></div>
+                                <span className={'badge ' + (r.status === 'New' ? 'b-y' : r.status === 'Declined' ? 'b-r' : 'b-g')}>{r.status}</span></div>
+                            <p className="small" style={{ margin: '12px 0', lineHeight: 1.7, color: 'var(--muted)' }}>"{r.raw}"</p>
+                            <div className="ai-box" style={{ marginBottom: 14 }}>
+                                <div className="ai-tag">✨ AI REQUIREMENT SUMMARY</div>
+                                <p className="small" style={{ lineHeight: 1.6 }}>{r.summary}</p></div>
+                            {r.status === 'New' && <div className="row">
+                                <button className="btn btn-sm btn-p" onClick={() => openQuote(r)}>📝 Create Quotation</button>
+                                <button className="btn btn-sm btn-g" onClick={() => act(r.id, true, r)}>✓ Accept</button>
+                                <button className="btn btn-sm btn-r" onClick={() => act(r.id, false, null)}>✕ Decline</button>
+                            </div>}
+                            {r.status === 'Responded' && <div className="row"><span className="small muted">✅ Accepted — booking pending in Bookings tab</span></div>}
+                        </div>))}
+                </div>);
+        }
+
+        function VQuotes({ quotes, setQuotes, draft, setDraft, say }) {
+            const [form, setForm] = useState({ to: '', price: '', days: '', body: '' });
+            useEffect(() => { if (draft) setForm({ to: draft.from || '', price: '', days: '12', body: aiQuoteBody(draft) }); }, [draft]);
+            const send = () => { if (!form.to || !form.price) return say('⚠️ Recipient aur price required'); setQuotes([{ id: 'q' + Date.now(), to: form.to, price: 'PKR ' + form.price, date: 'Just now', status: 'Pending', items: form.body }, ...quotes]); setDraft(null); say('Quotation sent ✅'); };
+            return (<div>
+                <div className="spread" style={{ marginBottom: 16 }}>
+                    <h3>Sent Quotations ({quotes.length})</h3>
+                    <button className="btn btn-p btn-sm" onClick={() => { setDraft({ from: '', summary: '' }); setForm({ to: '', price: '', days: '', body: '' }); }}>+ New Quotation</button>
+                </div>
+                <div className="grid g2">
+                    {quotes.map(q => (
+                        <div className="neu card" key={q.id}>
+                            <div className="spread"><div><b>{q.to}</b><div className="small muted">{q.date}</div></div>
+                                <span className={'badge ' + (q.status === 'Accepted' ? 'b-g' : q.status === 'Rejected' ? 'b-r' : 'b-y')}>{q.status}</span></div>
+                            <div className="spread" style={{ margin: '12px 0 8px' }}><span className="small muted">Quoted Price</span><b style={{ color: 'var(--accent)', fontSize: 16 }}>{q.price}</b></div>
+                            <p className="small muted" style={{ lineHeight: 1.6, whiteSpace: 'pre-line' }}>{q.items}</p>
+                        </div>))}
+                </div>
+                {draft && <Modal title="Create Quotation" onClose={() => setDraft(null)}>
+                    <label className="lbl">Recipient</label>
+                    <div className="inp neu-in"><input value={form.to} onChange={e => setForm({ ...form, to: e.target.value })} placeholder="Customer name" /></div>
+                    {draft.summary && <div className="ai-box" style={{ marginBottom: 12 }}><div className="ai-tag">✨ FROM REQUEST</div><p className="small">{draft.summary}</p></div>}
+                    <div className="grid g2">
+                        <div><label className="lbl">Price (PKR)</label><div className="inp neu-in"><input value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="85,000" /></div></div>
+                        <div><label className="lbl">Timeline (days)</label><div className="inp neu-in"><input value={form.days} onChange={e => setForm({ ...form, days: e.target.value })} /></div></div>
+                    </div>
+                    <label className="lbl">Quotation Details</label>
+                    <div className="inp neu-in" style={{ display: 'block' }}><textarea rows={6} style={{ width: '100%' }} value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} /></div>
+                    <button className="btn btn-xs btn-p" onClick={() => setForm({ ...form, body: aiQuoteBody({ from: form.to, summary: draft.summary }) })}>✨ AI Draft</button>
+                    <div className="hr" /><button className="btn btn-g" style={{ width: '100%' }} onClick={send}>📨 Send Quotation</button>
+                </Modal>}
+            </div>);
+        }
+
+        function VBookings({ bookings, setBookings, say }) {
+            const set = (id, st) => { setBookings(bs => bs.map(b => b.id === id ? { ...b, status: st } : b)); say('Booking ' + st.toLowerCase() + ' ✅'); };
+            return (
+                <div className="grid g2">
+                    {bookings.map(b => (
+                        <div className="neu card" key={b.id}>
+                            <div className="spread"><div className="row" style={{ gap: 11 }}><div className="avatar">{b.from[0]}</div>
+                                <div><b>{b.from}</b><div className="small muted">{b.what}</div></div></div>
+                                <span className={'badge ' + (b.status === 'Completed' ? 'b-g' : b.status === 'Declined' ? 'b-r' : b.status === 'Pending' ? 'b-y' : 'b-p')}>{b.status}</span></div>
+                            <div className="row small muted" style={{ margin: '12px 0 14px', gap: 16 }}>📅 {b.date} &nbsp; 🕐 {b.time}</div>
+                            <div className="row">
+                                {b.status === 'Pending' && <><button className="btn btn-sm btn-g" onClick={() => set(b.id, 'Accepted')}>✓ Accept</button>
+                                    <button className="btn btn-sm btn-r" onClick={() => set(b.id, 'Declined')}>✕ Decline</button></>}
+                                {b.status === 'Accepted' && <button className="btn btn-sm btn-p" onClick={() => set(b.id, 'Completed')}>🏁 Mark Completed</button>}
+                                {b.status === 'Completed' && <span className="small muted">✅ Service delivered</span>}
+                            </div></div>))}
+                </div>);
+        }
+
+        function VMessages({ say }) {
+            const [convId, setConvId] = useState(CONVS[0].id);
+            const [convs, setConvs] = useState(CONVS);
+            const [txt, setTxt] = useState('');
+            const endRef = useRef(null);
+            const conv = convs.find(c => c.id === convId);
+            useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ behavior: 'smooth' }); }, [conv.msgs.length, convId]);
+            const send = () => {
+                if (!txt.trim()) return; const t = txt; setTxt('');
+                setConvs(cs => cs.map(c => c.id === convId ? { ...c, msgs: [...c.msgs, { t: 'me', x: t }] } : c));
+                setTimeout(() => setConvs(cs => cs.map(c => c.id === convId ? { ...c, msgs: [...c.msgs, { t: 'them', x: 'Ji bilkul! Main confirm kar ke batata hoon 😊' }] } : c)), 900);
+            };
+            return (
+                <div className="chatwrap">
+                    <div className="neu chatlist">
+                        <h3 style={{ padding: '6px 8px 10px' }}>Chats</h3>
+                        {convs.map(c => (
+                            <div key={c.id} className={'citem' + (c.id === convId ? ' on' : '')} onClick={() => setConvId(c.id)}>
+                                <div className="avatar" style={{ width: 38, height: 38, minWidth: 38, fontSize: 14 }}>{c.name[0]}</div>
+                                <div style={{ flex: 1, minWidth: 0 }}><b className="small">{c.name}</b>
+                                    <div className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.msgs[c.msgs.length - 1].x}</div></div>
+                                <span className="small muted">{c.last}</span>
+                            </div>))}
+                    </div>
+                    <div className="neu chatbox">
+                        <div className="pad spread" style={{ borderBottom: '1px solid rgba(163,177,198,.4)' }}>
+                            <div className="row" style={{ gap: 10 }}><div className="avatar" style={{ width: 36, height: 36, minWidth: 36, fontSize: 14 }}>{conv.name[0]}</div><b>{conv.name}</b></div>
+                            <span className="badge b-g">Online</span>
+                        </div>
+                        <div className="msgs">{conv.msgs.map((m, i) => <div key={i} className={'msg ' + m.t}>{m.x}</div>)}<div ref={endRef} /></div>
+                        <div className="chatinput"><input value={txt} onChange={e => setTxt(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} placeholder="Type a message..." />
+                            <button className="btn btn-sm btn-p" onClick={send}>Send ➤</button></div>
+                    </div></div>);
+        }
+
+        function VReviews({ say }) {
+            return (<div>
+                <div className="grid g3" style={{ marginBottom: 18 }}>
+                    <div className="neu card mcenter">
+                        <div style={{ fontSize: 40, fontWeight: 800 }}>4.8</div><Stars n={5} />
+                        <div className="small muted" style={{ marginTop: 6 }}>Based on 124 reviews</div>
+                    </div>
+                    <div className="neu card ai-box">
+                        <div className="ai-tag">✨ AI REVIEW ANALYSIS</div>
+                        <div className="row" style={{ marginBottom: 10 }}><span className="badge b-g">87% Positive</span><span className="badge b-y">9% Neutral</span><span className="badge b-r">4% Negative</span></div>
+                        <div className="row" style={{ gap: 6 }}>{['quality', 'on-time', 'professional', 'beautiful'].map(k => <span key={k} className="badge b-p">{k}</span>)}</div>
+                        <p className="small muted" style={{ marginTop: 10 }}>Common issue: delivery delays (2 mentions)</p>
+                    </div>
+                    <div className="neu card">
+                        <h3 style={{ marginBottom: 12 }}>Rating Breakdown</h3>
+                        {[[5, 72], [4, 18], [3, 6], [2, 3], [1, 1]].map(r => (
+                            <div key={r[0]} className="rrow"><span style={{ width: 26 }}>★ {r[0]}</span><div className="prog"><div style={{ width: r[1] + '%' }} /></div><span className="muted" style={{ width: 32, textAlign: 'right' }}>{r[1]}%</span></div>))}
+                    </div>
+                </div>
+                <div className="grid g2">
+                    {REVIEWS.map(r => (
+                        <div className="neu card" key={r.id}>
+                            <div className="spread"><div className="row" style={{ gap: 11 }}><div className="avatar">{r.name[0]}</div>
+                                <div><b>{r.name}</b><div className="small muted">{r.date}</div></div></div><Stars n={r.stars} /></div>
+                            <p className="small" style={{ margin: '12px 0 14px', lineHeight: 1.7 }}>"{r.txt}"</p>
+                            <button className="btn btn-xs" onClick={() => say('Reply sent (demo)')}>↩ Reply</button>
+                        </div>))}
+                </div></div>);
+        }
+
+        function VAnalytics() {
+            return (<div>
+                <div className="grid g4" style={{ marginBottom: 18 }}>
+                    <Stat icon="👁️" label="Profile Views" val="1.2k" />
+                    <Stat icon="📊" label="Conversion Rate" val="32%" />
+                    <Stat icon="💰" label="Earnings (MTD)" val="PKR 240k" />
+                    <Stat icon="⚡" label="Response Rate" val="92%" />
+                </div>
+                <div className="grid g2">
+                    <div className="neu card"><div className="spread"><h3>Requests This Week</h3><span className="badge b-p">+40%</span></div>
+                        <Bars data={[{ d: 'Mon', v: 45 }, { d: 'Tue', v: 60 }, { d: 'Wed', v: 38 }, { d: 'Thu', v: 70 }, { d: 'Fri', v: 85 }, { d: 'Sat', v: 100 }, { d: 'Sun', v: 78 }]} /></div>
+                    <div className="neu card"><div className="spread"><h3>Earnings (PKR ’000)</h3><span className="badge b-g">+18%</span></div>
+                        <Bars alt data={[{ d: 'W1', v: 50 }, { d: 'W2', v: 65 }, { d: 'W3', v: 58 }, { d: 'W4', v: 82 }, { d: 'W5', v: 95 }]} /></div>
+                </div>
+                <div className="neu card" style={{ marginTop: 18 }}>
+                    <h3 style={{ marginBottom: 12 }}>Category Performance</h3>
+                    <div className="row">{[['Sofa Sets', 85], ['Wardrobes', 60], ['Interior Design', 45], ['Repairs', 30]].map(c => (
+                        <div key={c[0]} style={{ flex: '1 1 140px' }}><div className="spread small" style={{ marginBottom: 6 }}><span>{c[0]}</span><b>{c[1]}%</b></div><div className="prog"><div style={{ width: c[1] + '%' }} /></div></div>))}</div>
+                </div></div>);
+        }
+
+        function VAI() {
+            const [msgs, setMsgs] = useState([{ t: 'them', x: 'Assalam-o-Alaikum! 👋 Main aap ka AI business assistant hoon.\n\nRequests barhana, pricing, reviews analysis — kuch bhi poochein!' }]);
+            const [txt, setTxt] = useState(''); const [i, setI] = useState(0);
+            const endRef = useRef(null);
+            useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ behavior: 'smooth' }); }, [msgs.length]);
+            const send = t => {
+                const q = (t || txt).trim(); if (!q) return; setTxt('');
+                setMsgs(m => [...m, { t: 'me', x: q }]);
+                setTimeout(() => { setMsgs(m => [...m, { t: 'them', x: AI_REPLIES[i % AI_REPLIES.length] }]); setI(x => x + 1); }, 700);
+            };
+            return (
+                <div className="neu chatbox" style={{ height: 'calc(100vh - 135px)' }}>
+                    <div className="pad spread" style={{ borderBottom: '1px solid rgba(163,177,198,.4)' }}>
+                        <div className="row" style={{ gap: 10 }}><div className="ic neu-in" style={{ width: 38, height: 38, minWidth: 38 }}>🤖</div>
+                            <div><b>AI Business Assistant</b><div className="small muted" style={{ color: 'var(--green)' }}>● Online — GPT powered</div></div></div>
+                    </div>
+                    <div className="msgs">{msgs.map((m, k) => <div key={k} className={'msg ' + m.t}>{m.x}</div>)}<div ref={endRef} /></div>
+                    <div className="row" style={{ padding: '0 16px 10px', gap: 8 }}>{['📈 Growth tips', '💰 Pricing help', '⭐ Analyze reviews'].map(c => (
+                        <button key={c} className="btn btn-xs" onClick={() => send(c)}>{c}</button>))}</div>
+                    <div className="chatinput"><input value={txt} onChange={e => setTxt(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} placeholder="Ask AI anything about your business..." />
+                        <button className="btn btn-sm btn-p" onClick={() => send()}>Send ➤</button></div>
+                </div>);
+        }
+
+        const VNOTIFS = [
+            { id: 'n1', icon: '📥', text: 'Ahmed Raza ne naya requirement bheja: 7-piece sofa set (grey)', time: '2 hrs ago', read: false },
+            { id: 'n2', icon: '✅', text: 'Aap ki quotation Ahmed Raza ne accept kar li — PKR 88,000', time: '1 day ago', read: false },
+            { id: 'n3', icon: '⭐', text: 'Sana Malik ne 4-star review diya — reply karein', time: '1 week ago', read: true },
+            { id: 'n4', icon: '📅', text: 'Naya booking request: Bilal Sheikh — Mon, 30 Sep, 10:00 AM', time: '2 days ago', read: true },
+            { id: 'n5', icon: '📄', text: 'Fatima Khan ki quotation ab bhi pending hai — follow up karein', time: '3 days ago', read: true }];
+        function VNotifications({ say }) {
+            const [notifs, setNotifs] = useState(VNOTIFS);
+            const markAll = () => setNotifs(ns => ns.map(n => ({ ...n, read: true })));
+            return (<div>
+                <div className="spread" style={{ marginBottom: 16 }}>
+                    <div><h3>Notifications</h3><span className="small muted">{notifs.filter(n => !n.read).length} unread</span></div>
+                    <button className="btn btn-xs" onClick={markAll}>✓ Mark All Read</button>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {notifs.map(n => (
+                        <div key={n.id} className={'neu card' + (n.read ? '' : ' ai-box')} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: '14px 18px', borderLeft: n.read ? 'none' : '3px solid var(--accent)' }}>
+                            <div style={{ fontSize: 22, minWidth: 32 }}>{n.icon}</div>
+                            <div style={{ flex: 1 }}><p className="small" style={{ margin: '0 0 4px', fontWeight: n.read ? 400 : 600 }}>{n.text}</p>
+                                <span className="small muted">{n.time}</span></div>
+                            {!n.read && <button className="btn btn-xs" onClick={() => setNotifs(ns => ns.map(x => x.id === n.id ? { ...x, read: true } : x))}>✓</button>}
+                        </div>))}
+                </div></div>);
+        }
+
+        /* ═══════════ CUSTOMER PORTAL ═══════════ */
+        const CNAV = [['home', '🏠', 'Home'], ['vendors', '🔍', 'Browse Vendors'], ['requests', '📋', 'My Requests'], ['bookings', '📅', 'My Bookings'], ['complaints', '⚠️', 'Complaints']];
+        function CustomerPortal({ page, go, say }) {
+            const [sel, setSel] = useState(null);
+            const [filter, setFilter] = useState('All');
+            const [search, setSearch] = useState('');
+            const [myReqs, setMyReqs] = useState(MYREQS0);
+            const [myBooks, setMyBooks] = useState(MYBOOKS0);
+            const title = Object.fromEntries(CNAV.map(n => [n[0], n[2]]))[page];
+            const onReq = r => { setMyReqs([{ ...r, id: 'mr' + Date.now(), date: 'Just now', status: 'Sent' }, ...myReqs]); say('Requirement sent — AI summary generated ✨'); go('c-requests'); };
+            const acceptQ = r => {
+                setMyReqs(rs => rs.map(x => x.id === r.id ? { ...x, status: 'Accepted' } : x));
+                setMyBooks(bs => [{ id: 'mb' + Date.now(), vendor: r.vendor, what: 'Confirmed as per quotation', date: 'To be scheduled', time: '—', status: 'Confirmed' }, ...bs]);
+                say('Quotation accepted — booking created 📅');
+            };
+            return (
+                <div className="portal">
+                    <aside className="side">
+                        <div className="logo"><div className="lg">V</div><div><b>VendoSphere</b><div className="small muted">Customer Portal</div></div></div>
+                        {CNAV.map(n => (
+                            <button key={n[0]} className={'slink' + (page === n[0] ? ' act' : '')} onClick={() => { setSel(null); go('c-' + n[0]); }}>{n[1]} {n[2]}</button>))}
+                        <div style={{ marginTop: 'auto', paddingTop: 14 }}>
+                            <div className="neu-in pad" style={{ marginBottom: 10, padding: 14 }}><div className="small muted" style={{ marginBottom: 6 }}>Logged in as</div><b className="small">👤 Guest Customer</b></div>
+                            <button className="btn btn-sm" style={{ width: '100%' }} onClick={() => go('login')}>↩ Logout</button>
+                        </div>
+                    </aside>
+                    <main className="main">
+                        <div className="topbar">
+                            <div><h2 className="h">{sel ? sel.name : title}</h2><div className="small muted">{sel ? 'Verified Business Profile' : 'Find trusted verified vendors near you'}</div></div>
+                            <div className="row">
+                                <div className="inp neu-in" style={{ marginBottom: 0, width: 210 }}><span className="prefix">🔍</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search vendors..." /></div>
+                                <div className="avatar">👤</div>
+                            </div>
+                        </div>
+
+                        {page === 'home' && <div>
+                            <div className="neu card" style={{ marginBottom: 20, background: 'linear-gradient(135deg,rgba(108,92,231,.10),rgba(0,184,148,.08))' }}>
+                                <h2 style={{ fontSize: 24 }}>Need a trusted professional? 🛠️</h2>
+                                <p className="small muted" style={{ margin: '6px 0 14px' }}>120+ CNIC-verified & admin-approved vendors across 8 categories — har vendor verified hai.</p>
+                                <button className="btn btn-p btn-sm" onClick={() => { setSel(null); go('c-vendors'); }}>Browse All Vendors →</button>
+                            </div>
+                            <h3 style={{ marginBottom: 12 }}>Categories</h3>
+                            <div className="grid g4" style={{ marginBottom: 22 }}>
+                                {CATS.map(c => (
+                                    <button key={c.id} className="catcard" onClick={() => { setFilter(c.name); setSel(null); go('c-vendors'); }}>
+                                        <span className="em">{c.icon}</span><b>{c.name}</b></button>))}
+                            </div>
+                            <h3 style={{ marginBottom: 12 }}>⭐ Top Rated Vendors</h3>
+                            <div className="grid g3">
+                                {[...VENDORS].sort((a, b) => b.rating - a.rating).slice(0, 3).map(v =>
+                                    <VendorCard key={v.id} v={v} onView={() => { setSel(v); }} />)}
+                            </div>
+                        </div>}
+
+                        {page === 'vendors' && !sel && <div>
+                            <div className="row" style={{ marginBottom: 16 }}>{['All', ...CATS.map(c => c.name)].map(c => (
+                                <button key={c} className={'chip' + (filter === c ? ' on' : '')} onClick={() => setFilter(c)}>{c}</button>))}</div>
+                            <div className="grid g2">
+                                {VENDORS.filter(v => (filter === 'All' || v.cat === filter) && (v.name + v.sub).toLowerCase().includes(search.toLowerCase())).map(v =>
+                                    <VendorCard key={v.id} v={v} onView={() => setSel(v)} />)}
+                            </div></div>}
+
+                        {page === 'vendors' && sel && <CVendorProfile v={sel} back={() => setSel(null)} onReq={onReq} say={say} />}
+
+                        {page === 'requests' && <div className="grid g2">
+                            {myReqs.map(r => (
+                                <div className="neu card" key={r.id}>
+                                    <div className="spread"><div><b>{r.vendor}</b><div className="small muted">{r.date}</div></div>
+                                        <span className={'badge ' + (r.status === 'Accepted' ? 'b-g' : r.status === 'Quoted' ? 'b-p' : r.status === 'Declined' ? 'b-r' : 'b-y')}>{r.status}</span></div>
+                                    <p className="small" style={{ margin: '12px 0', lineHeight: 1.7 }}>"{r.text}"</p>
+                                    <div className="ai-box" style={{ marginBottom: 12 }}><div className="ai-tag">✨ AI SUMMARY</div>
+                                        <p className="small muted">{r.text.slice(0, 80)}{r.text.length > 80 ? '...' : ''}</p></div>
+                                    {r.status === 'Quoted' && r.quote && <div className="neu-in pad" style={{ marginBottom: 12 }}>
+                                        <div className="spread" style={{ marginBottom: 8 }}><span className="small muted">Quotation Received</span><b style={{ color: 'var(--accent)' }}>{r.quote.price}</b></div>
+                                        <div className="small muted">⏱ {r.quote.days} · {r.quote.items}</div></div>}
+                                    {r.status === 'Quoted' && <div className="row"><button className="btn btn-sm btn-g" onClick={() => acceptQ(r)}>✓ Accept</button>
+                                        <button className="btn btn-sm btn-r" onClick={() => setMyReqs(rs => rs.map(x => x.id === r.id ? { ...x, status: 'Declined' } : x))}>✕ Decline</button></div>}
+                                    {r.status === 'Sent' && <span className="small muted">⏳ Waiting for vendor response...</span>}
+                                </div>))}
+                        </div>}
+
+                        {page === 'bookings' && <CBookings myBooks={myBooks} setMyBooks={setMyBooks} say={say} />}
+                        {page === 'complaints' && <CComplaints say={say} />}
+                    </main></div>);
+        }
+
+        function CBookings({ myBooks, setMyBooks, say }) {
+            const [reviewBook, setReviewBook] = useState(null);
+            const [reviewTxt, setReviewTxt] = useState('');
+            const [reviewStars, setReviewStars] = useState(5);
+            const [bookModal, setBookModal] = useState(null);
+            const [bDate, setBDate] = useState('');
+            const [bTime, setBTime] = useState('10:00');
+            const submitReview = () => { if (!reviewTxt.trim()) return say('⚠️ Review likhein'); say('⭐ Review submit ho gaya — shukriya!'); setReviewBook(null); setReviewTxt(''); setReviewStars(5); };
+            return (<div>
+                <div className="spread" style={{ marginBottom: 16 }}>
+                    <h3>My Bookings</h3>
+                    <button className="btn btn-p btn-sm" onClick={() => setBookModal({})}> + New Booking</button>
+                </div>
+                <div className="grid g2">
+                    {myBooks.map(b => (
+                        <div className="neu card" key={b.id}>
+                            <div className="spread"><div><b>{b.vendor}</b><div className="small muted">{b.what}</div></div>
+                                <span className={'badge ' + (b.status === 'Cancelled' ? 'b-r' : b.status === 'Completed' ? 'b-p' : 'b-g')}>{b.status}</span></div>
+                            <div className="row small muted" style={{ margin: '12px 0 14px' }}>📅 {b.date} &nbsp; 🕐 {b.time}</div>
+                            <div className="row">
+                                {b.status === 'Confirmed' && <button className="btn btn-xs btn-r" onClick={() => setMyBooks(bs => bs.map(x => x.id === b.id ? { ...x, status: 'Cancelled' } : x))}>Cancel</button>}
+                                {b.status === 'Confirmed' && <button className="btn btn-xs btn-p" onClick={() => setMyBooks(bs => bs.map(x => x.id === b.id ? { ...x, status: 'Completed' } : x))}>Mark Completed</button>}
+                                {b.status === 'Completed' && <button className="btn btn-xs" style={{ background: 'linear-gradient(145deg,#f6d365,#fda085)', color: '#fff', border: 'none' }} onClick={() => setReviewBook(b)}>⭐ Leave Review</button>}
+                            </div>
+                        </div>))}
+                </div>
+                {reviewBook && <Modal title={'Review — ' + reviewBook.vendor} onClose={() => setReviewBook(null)}>
+                    <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                        <p className="small muted" style={{ marginBottom: 10 }}>Apni experience rate karein:</p>
+                        <div style={{ fontSize: 28, cursor: 'pointer', letterSpacing: 4 }}>
+                            {[1, 2, 3, 4, 5].map(i => <span key={i} style={{ color: i <= reviewStars ? '#f6d365' : 'rgba(163,177,198,.5)', transition: '.15s' }} onClick={() => setReviewStars(i)}>{i <= reviewStars ? '★' : '☆'}</span>)}
+                        </div></div>
+                    <label className="lbl">Aap ka review</label>
+                    <div className="inp neu-in" style={{ display: 'block' }}><textarea rows={3} style={{ width: '100%' }} value={reviewTxt} onChange={e => setReviewTxt(e.target.value)} placeholder="Service kaisi rahi? Quality, timing, professionalism..." /></div>
+                    <button className="btn btn-g" style={{ width: '100%', marginTop: 8 }} onClick={submitReview}>Submit Review ⭐</button>
+                </Modal>}
+                {bookModal && <Modal title="Schedule New Booking" onClose={() => setBookModal(null)}>
+                    <label className="lbl">Select Vendor</label>
+                    <div className="inp neu-in"><select onChange={e => setBookModal({ ...bookModal, vendor: e.target.value })}><option value="">Choose vendor...</option>{VENDORS.map(v => <option key={v.id}>{v.name}</option>)}</select></div>
+                    <label className="lbl">Service / Purpose</label>
+                    <div className="inp neu-in"><input placeholder="e.g. Sofa delivery & installation" /></div>
+                    <div className="grid g2">
+                        <div><label className="lbl">Preferred Date</label>
+                            <div className="inp neu-in"><span className="prefix">📅</span><input type="date" value={bDate} onChange={e => setBDate(e.target.value)} style={{ flex: 1 }} /></div></div>
+                        <div><label className="lbl">Preferred Time</label>
+                            <div className="inp neu-in"><span className="prefix">🕐</span><select value={bTime} onChange={e => setBTime(e.target.value)} style={{ flex: 1 }}>{['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'].map(t => <option key={t}>{t}</option>)}</select></div></div>
+                    </div>
+                    <button className="btn btn-g" style={{ width: '100%', marginTop: 8 }} onClick={() => { say('Booking request bhej di ✅ — vendor confirm karega'); setBookModal(null); }}>📅 Request Booking</button>
+                </Modal>}
+            </div>);
+        }
+
+        function CComplaints({ say }) {
+            const [comps, setComps] = useState([
+                { id: 'c1', vs: 'SafeHome CCTV Experts', issue: 'Installation delay + no follow-up.', date: '3 days ago', status: 'Open' }
+            ]);
+            const [open, setOpen] = useState(false);
+            const [vs, setVs] = useState(''); const [iss, setIss] = useState('');
+            const submit = () => {
+                if (!vs || !iss.trim()) return say('⚠️ Vendor aur issue required');
+                setComps([{ id: 'c' + Date.now(), vs, issue: iss, date: 'Just now', status: 'Open' }, ...comps]);
+                setVs(''); setIss(''); setOpen(false); say('Complaint darz ho gayi ✅ — admin review karega');
+            };
+            return (<div>
+                <div className="spread" style={{ marginBottom: 16 }}>
+                    <h3>My Complaints</h3>
+                    <button className="btn btn-p btn-sm" onClick={() => setOpen(true)}>+ File Complaint</button>
+                </div>
+                <div className="grid g2">
+                    {comps.map(c => (
+                        <div className="neu card" key={c.id}>
+                            <div className="spread"><b>⚠️ vs {c.vs}</b>
+                                <span className={'badge ' + (c.status === 'Open' ? 'b-y' : 'b-g')}>{c.status}</span></div>
+                            <p className="small" style={{ margin: '10px 0', lineHeight: 1.7 }}>{c.issue}</p>
+                            <span className="small muted">{c.date}</span>
+                        </div>))}
+                </div>
+                {open && <Modal title="File a Complaint" onClose={() => setOpen(false)}>
+                    <label className="lbl">Against Vendor</label>
+                    <div className="inp neu-in"><select value={vs} onChange={e => setVs(e.target.value)}><option value="">Select vendor...</option>{VENDORS.map(v => <option key={v.id}>{v.name}</option>)}</select></div>
+                    <label className="lbl">Issue Description</label>
+                    <div className="inp neu-in" style={{ display: 'block' }}><textarea rows={4} style={{ width: '100%' }} value={iss} onChange={e => setIss(e.target.value)} placeholder="Masla wazahat se bayan karein — kya hua, kab hua, kya response mila..." /></div>
+                    <div className="ai-box" style={{ marginBottom: 12 }}><div className="ai-tag">ℹ️ COMPLAINT PROCESS</div><p className="small">Aap ki complaint admin ko jaigi → vendor ko notify hoga → 3 working days mein response expected hai.</p></div>
+                    <button className="btn btn-g" style={{ width: '100%' }} onClick={submit}>📨 Submit Complaint</button>
+                </Modal>}
+            </div>);
+        }
+
+        const VendorCard = ({ v, onView }) => (
+            <div className="neu vcard">
+                <div className="spread"><div className="vlogo neu-in">{v.icon}</div><span className="badge b-g">✓ Verified</span></div>
+                <h3 style={{ margin: '12px 0 2px' }}>{v.name}</h3>
+                <div className="small muted">{v.cat} · {v.city}</div>
+                <div className="spread" style={{ margin: '10px 0 4px' }}><Stars n={Math.round(v.rating)} /><span className="small muted">{v.rating} ({v.revs})</span></div>
+                <div className="spread" style={{ marginTop: 12 }}><span className="badge b-p">{v.price}</span>
+                    <button className="btn btn-xs btn-p" onClick={onView}>View Profile →</button></div>
+            </div>);
+
+        function CVendorProfile({ v, back, onReq, say }) {
+            const [open, setOpen] = useState(false);
+            const [txt, setTxt] = useState(''); const [bud, setBud] = useState('');
+            const [chatOpen, setChatOpen] = useState(false);
+            const [chatMsgs, setChatMsgs] = useState([{ t: 'them', x: 'Assalam-o-Alaikum! ' + v.name + ' se baat kar rahe hain. Kya help chahiye? 😊' }]);
+            const [chatTxt, setChatTxt] = useState('');
+            const [reviewsOpen, setReviewsOpen] = useState(false);
+            const sendChat = () => {
+                if (!chatTxt.trim()) return; const q = chatTxt; setChatTxt('');
+                setChatMsgs(m => [...m, { t: 'me', x: q }]);
+                setTimeout(() => setChatMsgs(m => [...m, { t: 'them', x: 'Shukriya aap ke message ke liye! Hum jald reply karenge 😊' }]), 800);
+            };
+            return (<div className="split">
+                <div className="col">
+                    <div className="neu card">
+                        <button className="btn btn-xs" style={{ marginBottom: 14 }} onClick={back}>← Back to Vendors</button>
+                        <div className="spread"><div className="row" style={{ gap: 14 }}><div className="vlogo neu-in" style={{ width: 64, height: 64, fontSize: 32 }}>{v.icon}</div>
+                            <div><h2 style={{ fontSize: 20 }}>{v.name}</h2><div className="small muted">{v.cat} → {v.sub} · {v.city}</div></div></div>
+                            <span className="badge b-g">✓ Admin Verified</span></div>
+                        <div className="row" style={{ margin: '16px 0', gap: 22 }}>
+                            <div className="hstat"><b>{v.rating} ⭐</b><span>{v.revs} reviews</span></div>
+                            <div className="hstat"><b>{v.resp}</b><span>Response time</span></div>
+                            <div className="hstat"><b>{v.price}</b><span>Starting price</span></div>
+                        </div>
+                        <p className="small" style={{ lineHeight: 1.8 }}>{v.desc}</p>
+                        <div className="row" style={{ marginTop: 14, gap: 8 }}>{v.area.split(', ').map(a => <span key={a} className="badge b-n">📍 {a}</span>)}</div>
+                    </div>
+                    <div className="neu card"><h3 style={{ marginBottom: 14 }}>Products &amp; Services</h3>
+                        <div className="grid g2">{PRODUCTS.map(p => (
+                            <div className="neu-in pad" key={p.id}>
+                                <div className="spread"><b className="small">{p.name}</b><span className="badge b-p">{p.type === 'Product' ? '📦' : '🛠️'}</span></div>
+                                <div className="small" style={{ color: 'var(--accent)', fontWeight: 700, margin: '6px 0' }}>{p.price}</div>
+                                <p className="small muted" style={{ lineHeight: 1.6 }}>{p.desc}</p></div>))}
+                        </div></div>
+                    <div className="neu card"><h3 style={{ marginBottom: 14 }}>Reviews</h3>
+                        {REVIEWS.slice(0, 2).map(r => (
+                            <div key={r.id} style={{ marginBottom: 14, borderBottom: '1px solid rgba(163,177,198,.3)', paddingBottom: 14 }}>
+                                <div className="spread"><div className="row" style={{ gap: 9 }}><div className="avatar" style={{ width: 34, height: 34, minWidth: 34, fontSize: 13 }}>{r.name[0]}</div><b className="small">{r.name}</b></div><Stars n={r.stars} /></div>
+                                <p className="small" style={{ marginTop: 8, lineHeight: 1.6 }}>"{r.txt}"</p></div>))}
+                        <button className="btn btn-xs" onClick={() => setReviewsOpen(true)}>View All {v.revs} Reviews →</button>
+                    </div>
+                </div>
+                <div className="sticky">
+                    <div className="neu card">
+                        <h3 style={{ marginBottom: 6 }}>Contact {v.name.split(' ')[0]}</h3>
+                        <p className="small muted" style={{ marginBottom: 16, lineHeight: 1.6 }}>Requirement bhejein — AI aap ki requirement ko summarize kar ke vendor tak pohnchayega.</p>
+                        <button className="btn btn-p" style={{ width: '100%', marginBottom: 10 }} onClick={() => setOpen(true)}>📨 Send Requirement</button>
+                        <button className="btn" style={{ width: '100%' }} onClick={() => setChatOpen(true)}>💬 Message</button>
+                        <div className="hr" />
+                        <div className="small muted" style={{ lineHeight: 2 }}>🛡️ Identity verified<br />🏢 Business verified<br />⭐ Rated {v.rating}/5</div>
+                    </div></div>
+                {open && <Modal title={'Send Requirement — ' + v.name} onClose={() => setOpen(false)}>
+                    <div className="ai-box" style={{ marginBottom: 14 }}><div className="ai-tag">✨ AI POWERED</div>
+                        <p className="small">Aap ki requirement AI se summarize hogi — vendor ko clear details milengi.</p></div>
+                    <label className="lbl">Describe your requirement</label>
+                    <div className="inp neu-in" style={{ display: 'block' }}><textarea style={{ width: '100%' }} value={txt} onChange={e => setTxt(e.target.value)} placeholder="e.g. 7-piece modern sofa set, grey, budget 80-90k, delivery in Gulshan..." /></div>
+                    <label className="lbl">Budget (optional)</label>
+                    <div className="inp neu-in"><input value={bud} onChange={e => setBud(e.target.value)} placeholder="PKR 80,000 – 90,000" /></div>
+                    <button className="btn btn-g" style={{ width: '100%' }} disabled={!txt.trim()} onClick={() => { onReq({ vendor: v.name, text: txt }); setOpen(false); }}>🚀 Send Requirement</button>
+                </Modal>}
+                {chatOpen && <Modal title={'💬 Chat — ' + v.name} onClose={() => setChatOpen(false)}>
+                    <div className="msgs" style={{ height: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '4px 0', marginBottom: 12 }}>
+                        {chatMsgs.map((m, i) => <div key={i} className={'msg ' + m.t}>{m.x}</div>)}
+                    </div>
+                    <div className="row" style={{ gap: 8 }}>
+                        <div className="inp neu-in" style={{ flex: 1, marginBottom: 0 }}><input value={chatTxt} onChange={e => setChatTxt(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendChat()} placeholder="Message likhein..." /></div>
+                        <button className="btn btn-p btn-sm" onClick={sendChat}>Send ➤</button>
+                    </div>
+                </Modal>}
+                {reviewsOpen && <Modal title={'All Reviews — ' + v.name} onClose={() => setReviewsOpen(false)}>
+                    <div className="row" style={{ marginBottom: 16, gap: 8 }}><Stars n={5} /><b style={{ fontSize: 18 }}>{v.rating}</b><span className="small muted">/ 5 · {v.revs} reviews</span></div>
+                    {REVIEWS.map(r => (
+                        <div key={r.id} style={{ marginBottom: 16, borderBottom: '1px solid rgba(163,177,198,.3)', paddingBottom: 16 }}>
+                            <div className="spread"><div className="row" style={{ gap: 9 }}><div className="avatar" style={{ width: 34, height: 34, minWidth: 34, fontSize: 13 }}>{r.name[0]}</div><div><b className="small">{r.name}</b><div className="small muted">{r.date}</div></div></div><Stars n={r.stars} /></div>
+                            <p className="small" style={{ marginTop: 8, lineHeight: 1.6 }}>"{r.txt}"</p></div>))}
+                </Modal>}
+            </div>);
+        }
+
+        /* ═══════════ ADMIN PORTAL ═══════════ */
+        const ANAV = [['dash', '📊', 'Dashboard'], ['apps', '🗂️', 'Applications'], ['vendors', '🏪', 'Verified Vendors'], ['cats', '🗃️', 'Categories'], ['complaints', '⚠️', 'Complaints']];
+        function AdminPortal({ page, go, apps, setApps, myAppId, setVendorStatus, say }) {
+            const [vendors, setVendors] = useState(VENDORS.map(v => ({ ...v, suspended: false })));
+            const [moreInfoApp, setMoreInfoApp] = useState(null);
+            const [moreInfoMsg, setMoreInfoMsg] = useState('');
+            const [detailVendor, setDetailVendor] = useState(null);
+            const title = Object.fromEntries(ANAV.map(n => [n[0], n[2]]))[page];
+            const act = (app, ok) => {
+                setApps(as => as.map(a => a.id === app.id ? { ...a, status: ok ? 'Verified' : 'Rejected' } : a));
+                if (app.id === myAppId) setVendorStatus(ok ? 'verified' : null);
+                say(ok ? '✅ Vendor approved & verified!' : '❌ Application rejected');
+            };
+            const sendMoreInfo = (app) => {
+                if (!moreInfoMsg.trim()) return say('⚠️ Please describe what info is needed');
+                setApps(as => as.map(a => a.id === app.id ? { ...a, status: 'Info Requested', infoReq: moreInfoMsg } : a));
+                say('📋 Info request sent to ' + app.vendor + ' — status updated');
+                setMoreInfoApp(null); setMoreInfoMsg('');
+            };
+            return (
+                <div className="portal">
+                    <aside className="side">
+                        <div className="logo"><div className="lg">V</div><div><b>VendoSphere</b><div className="small muted">Admin Portal</div></div></div>
+                        {ANAV.map(n => (
+                            <button key={n[0]} className={'slink' + (page === n[0] ? ' act' : '')} onClick={() => go('a-' + n[0])}>{n[1]} {n[2]}</button>))}
+                        <div style={{ marginTop: 'auto', paddingTop: 14 }}>
+                            <div className="neu-in pad" style={{ marginBottom: 10, padding: 14 }}><div className="small muted" style={{ marginBottom: 6 }}>Admin</div><b className="small">🛡️ Super Admin</b></div>
+                            <button className="btn btn-sm" style={{ width: '100%' }} onClick={() => go('login')}>↩ Logout</button>
+                        </div>
+                    </aside>
+                    <main className="main">
+                        <div className="topbar">
+                            <div><h2 className="h">{title}</h2><div className="small muted">Platform management & vendor verification</div></div>
+                            <div className="row"><span className="badge b-y">🔔 {apps.filter(a => a.status === 'Pending').length} pending</span><div className="avatar" style={{ background: 'linear-gradient(145deg,#12d0a5,#00a67c)' }}>🛡️</div></div>
+                        </div>
+
+                        {page === 'dash' && <div>
+                            <div className="grid g4" style={{ marginBottom: 18 }}>
+                                <Stat icon="🗂️" label="Pending Applications" val={apps.filter(a => a.status === 'Pending').length} />
+                                <Stat icon="🏪" label="Verified Vendors" val="124" />
+                                <Stat icon="📥" label="Total Requests" val="1.2k" />
+                                <Stat icon="🗃️" label="Categories" val={CATS.length} />
+                            </div>
+                            <div className="split">
+                                <div className="neu card">
+                                    <div className="spread" style={{ marginBottom: 12 }}><h3>Verification Queue</h3><button className="btn btn-xs" onClick={() => go('a-apps')}>View All →</button></div>
+                                    {apps.filter(a => a.status === 'Pending').slice(0, 3).map(a => (
+                                        <div key={a.id} className="spread" style={{ padding: '11px 0', borderBottom: '1px solid rgba(163,177,198,.3)' }}>
+                                            <div className="row" style={{ gap: 11 }}><div className="avatar" style={{ width: 36, height: 36, minWidth: 36, fontSize: 14 }}>{a.vendor[0]}</div>
+                                                <div><b className="small">{a.vendor}</b><div className="small muted">{a.cat} · {a.date}</div></div></div>
+                                            <span className="badge b-y">Pending</span></div>))}
+                                </div>
+                                <div className="neu card"><h3 style={{ marginBottom: 12 }}>Requests This Week</h3>
+                                    <Bars alt data={[{ d: 'Mon', v: 40 }, { d: 'Tue', v: 55 }, { d: 'Wed', v: 48 }, { d: 'Thu', v: 72 }, { d: 'Fri', v: 90 }, { d: 'Sat', v: 100 }, { d: 'Sun', v: 65 }]} /></div>
+                            </div>
+                        </div>}
+
+                        {page === 'apps' && <div className="grid g2">
+                            {apps.map(a => (
+                                <div className="neu card" key={a.id}>
+                                    <div className="spread"><div className="row" style={{ gap: 11 }}><div className="avatar">{a.vendor[0]}</div>
+                                        <div><b>{a.vendor}</b><div className="small muted">Owner: {a.owner} · {a.date}</div></div></div>
+                                        <span className={'badge ' + (a.status === 'Pending' ? 'b-y' : a.status === 'Verified' ? 'b-g' : 'b-r')}>{a.status === 'Verified' ? '✓ ' + a.status : a.status}</span></div>
+                                    <div className="neu-in pad" style={{ margin: '12px 0' }}>
+                                        <div className="small" style={{ lineHeight: 2 }}>
+                                            🪪 CNIC: <b>{a.cnic}</b><br />🗂️ Category: <b>{a.cat}</b> · 📍 {a.city}<br />📄 Documents: CNIC Front/Back, Business License, Shop Photo
+                                        </div></div>
+                                    {a.status === 'Pending' ? <div className="row">
+                                        <button className="btn btn-sm btn-g" onClick={() => act(a, true)}>✓ Approve</button>
+                                        <button className="btn btn-sm btn-r" onClick={() => act(a, false)}>✕ Reject</button>
+                                        <button className="btn btn-sm" onClick={() => say('📄 Documents preview (demo): scanned CNIC & license visible')}>👁 Review Docs</button>
+                                        <button className="btn btn-sm" style={{ background: 'linear-gradient(145deg,#f8b739,#e09b00)', color: '#fff', border: 'none' }} onClick={() => { setMoreInfoApp(a); setMoreInfoMsg(''); }}>📋 More Info</button>
+                                    </div>
+                                        : a.status === 'Info Requested' ?
+                                            <div><span className="small muted">📋 Info Requested: <i>{a.infoReq}</i></span>
+                                                <div className="row" style={{ marginTop: 8 }}>
+                                                    <button className="btn btn-sm btn-g" onClick={() => act(a, true)}>Once received — Approve</button>
+                                                    <button className="btn btn-sm btn-r" onClick={() => act(a, false)}>Reject</button>
+                                                </div></div>
+                                            : <span className="small muted">{a.status === 'Verified' ? '✅ Verified vendor — vendor ko notify kar diya gaya' : '❌ Application rejected'}</span>}
+                                </div>))}
+                        </div>}
+                        {moreInfoApp && <Modal title={'📋 Request More Info — ' + moreInfoApp.vendor} onClose={() => setMoreInfoApp(null)}>
+                            <div className="ai-box" style={{ marginBottom: 14 }}><div className="ai-tag">ℹ️ INFO REQUEST</div>
+                                <p className="small">Vendor ko notify kiya jayega ke admin ko kuch additional information chahiye verification ke liye.</p></div>
+                            <label className="lbl">What information is needed?</label>
+                            <div className="inp neu-in" style={{ display: 'block' }}><textarea rows={3} style={{ width: '100%' }} value={moreInfoMsg} onChange={e => setMoreInfoMsg(e.target.value)} placeholder="e.g. Bank statement (last 3 months), Experience certificate from previous employer, Shop ownership proof..." /></div>
+                            <div className="row" style={{ marginTop: 12 }}>
+                                <button className="btn btn-g" style={{ flex: 1 }} onClick={() => sendMoreInfo(moreInfoApp)}>📨 Send Info Request</button>
+                                <button className="btn" onClick={() => setMoreInfoApp(null)}>Cancel</button>
+                            </div>
+                        </Modal>}
+
+                        {page === 'vendors' && <div>
+                            <div className="grid g2">
+                                {vendors.map(v => (
+                                    <div className="neu card" key={v.id}>
+                                        <div className="spread"><div className="row" style={{ gap: 11 }}><div className="vlogo neu-in">{v.icon}</div>
+                                            <div><b>{v.name}</b><div className="small muted">{v.cat} · {v.city}</div></div></div>
+                                            <span className={'badge ' + (v.suspended ? 'b-r' : 'b-g')}>{v.suspended ? '⏸ Suspended' : '✓ Active'}</span></div>
+                                        <div className="row" style={{ marginTop: 14 }}><Stars n={Math.round(v.rating)} /><span className="small muted">{v.rating} · {v.revs} reviews</span></div>
+                                        <div className="row" style={{ marginTop: 12 }}>
+                                            <button className={'btn btn-xs ' + (v.suspended ? 'btn-g' : 'btn-r')} onClick={() => { setVendors(vs => vs.map(x => x.id === v.id ? { ...x, suspended: !x.suspended } : x)); say(v.suspended ? '✅ Vendor restored — ' + v.name : '⏸ Vendor suspended — ' + v.name); }}>{v.suspended ? '▶ Restore' : '⏸ Suspend'}</button>
+                                            <button className="btn btn-xs" onClick={() => setDetailVendor(v)}>👁 Details</button>
+                                        </div></div>))}
+                            </div>
+                            {detailVendor && <Modal title={'🏢 Vendor Details — ' + detailVendor.name} onClose={() => setDetailVendor(null)}>
+                                <div className="spread" style={{ marginBottom: 16 }}><div className="row" style={{ gap: 14 }}><div className="vlogo neu-in" style={{ width: 56, height: 56, fontSize: 28 }}>{detailVendor.icon}</div>
+                                    <div><h3>{detailVendor.name}</h3><div className="small muted">{detailVendor.cat} → {detailVendor.sub}</div></div></div>
+                                    <span className={'badge ' + (detailVendor.suspended ? 'b-r' : 'b-g')}>{detailVendor.suspended ? '⏸ Suspended' : '✓ Active'}</span></div>
+                                <div className="neu-in pad">
+                                    {[['City', detailVendor.city], ['Areas', detailVendor.area], ['Rating', detailVendor.rating + ' ⭐ (' + detailVendor.revs + ' reviews)'], ['Starting Price', detailVendor.price], ['Response Time', detailVendor.resp]].map(r => (
+                                        <div key={r[0]} className="spread small" style={{ padding: '7px 0', borderBottom: '1px solid rgba(163,177,198,.3)' }}><span className="muted">{r[0]}</span><b>{r[1]}</b></div>))}
+                                </div>
+                                <p className="small muted" style={{ marginTop: 12, lineHeight: 1.7 }}>{detailVendor.desc}</p>
+                                <div className="row" style={{ marginTop: 16 }}>
+                                    <button className={'btn ' + (detailVendor.suspended ? 'btn-g' : 'btn-r')} onClick={() => { setVendors(vs => vs.map(x => x.id === detailVendor.id ? { ...x, suspended: !x.suspended } : x)); setDetailVendor(d => ({ ...d, suspended: !d.suspended })); say(detailVendor.suspended ? '✅ Vendor restored' : '⏸ Vendor suspended'); }}>{detailVendor.suspended ? '▶ Restore Vendor' : '⏸ Suspend Vendor'}</button>
+                                    <button className="btn" onClick={() => setDetailVendor(null)}>Close</button>
+                                </div>
+                            </Modal>}
+                        </div>}
+
+                        {page === 'cats' && <ACats say={say} />}
+
+                        {page === 'complaints' && <div className="grid g2">
+                            {COMPLAINTS.map(c => (
+                                <div className="neu card" key={c.id}>
+                                    <div className="spread"><b>⚠️ {c.from}</b><span className={'badge ' + (c.status === 'Open' ? 'b-y' : 'b-g')}>{c.status}</span></div>
+                                    <p className="small" style={{ margin: '10px 0', lineHeight: 1.7 }}><b>vs {c.vs}:</b> {c.issue}</p>
+                                    <div className="spread"><span className="small muted">{c.date}</span>
+                                        {c.status === 'Open' && <button className="btn btn-xs btn-g" onClick={() => say('Complaint resolved ✅')}>✓ Resolve</button>}</div>
+                                </div>))}
+                        </div>}
+                    </main></div>);
+        }
+
+        function ACats({ say }) {
+            const [cats, setCats] = useState(CATS);
+            const [nn, setNn] = useState(''); const [ss, setSs] = useState('');
+            const add = () => {
+                if (!nn.trim()) return say('⚠️ Category name required');
+                setCats([...cats, { id: 'c' + Date.now(), name: nn, icon: '🏷️', subs: ss.split(',').map(s => s.trim()).filter(Boolean) }]); setNn(''); setSs(''); say('Category added ✅ — system architecture unchanged 😎');
+            };
+            return (<div>
+                <div className="neu card" style={{ marginBottom: 18 }}>
+                    <h3 style={{ marginBottom: 14 }}>➕ Add New Category (Dynamic — no code changes needed)</h3>
+                    <div className="grid g3">
+                        <div><label className="lbl">Category Name</label><div className="inp neu-in" style={{ marginBottom: 0 }}><input value={nn} onChange={e => setNn(e.target.value)} placeholder="e.g. Healthcare" /></div></div>
+                        <div><label className="lbl">Subcategories (comma separated)</label><div className="inp neu-in" style={{ marginBottom: 0 }}><input value={ss} onChange={e => setSs(e.target.value)} placeholder="Nurse Care, Physiotherapy" /></div></div>
+                        <div style={{ display: 'flex', alignItems: 'flex-end' }}><button className="btn btn-p" style={{ width: '100%' }} onClick={add}>Add Category</button></div>
+                    </div>
+                </div>
+                <div className="grid g4">
+                    {cats.map(c => (
+                        <div className="neu card" key={c.id}>
+                            <div className="spread"><span className="em" style={{ fontSize: 26 }}>{c.icon}</span><span className="badge b-p">{c.subs.length} subs</span></div>
+                            <b>{c.name}</b>
+                            <div className="row" style={{ marginTop: 10, gap: 6 }}>{c.subs.map(s => <span key={s} className="badge b-n" style={{ fontSize: 10 }}>{s}</span>)}</div>
+                        </div>))}
+                </div></div>);
+        }
+
+        /* ═══════════ APP (Router + Global State) ═══════════ */
+        function App() {
+            const [page, setPage] = useState('landing');
+            const [vendorStatus, setVendorStatus] = useState(null);
+            const [myAppId, setMyAppId] = useState(null);
+            const [apps, setApps] = useState(APPS0);
+            const [toast, setToast] = useState(null);
+            const tRef = useRef(null);
+            const say = m => { setToast(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), 2400); };
+            const go = p => { setPage(p); window.scrollTo(0, 0); };
+            const login = role => {
+                if (role === 'vendor') { if (!vendorStatus) setVendorStatus('verified'); go('v-dash'); }
+                else if (role === 'customer') go('c-home');
+                else go('a-dash');
+            };
+            const submitVendor = data => {
+                const id = 'app_' + Date.now(); setMyAppId(id); setVendorStatus('pending');
+                setApps(a => [{ id, mine: true, vendor: data.biz, owner: data.name, cat: data.cat ? data.cat.name : '—', city: data.city, cnic: data.cnic, date: 'Just now', status: 'Pending' }, ...a]);
+                go('verifying');
+            };
+
+            let view = null;
+            if (page === 'landing') view = <Landing go={go} />;
+            else if (page === 'login') view = <Login go={go} login={login} />;
+            else if (page === 'regVendor') view = <RegVendor go={go} onSubmit={submitVendor} say={say} />;
+            else if (page === 'regCustomer') view = <RegCustomer go={go} say={say} />;
+            else if (page === 'verifying') view = <Verifying status={vendorStatus} go={go} />;
+            else if (page.startsWith('v-')) view = <VendorPortal page={page.slice(2)} go={go} status={vendorStatus || 'verified'} say={say} />;
+            else if (page.startsWith('c-')) view = <CustomerPortal key={page} page={page.slice(2)} go={go} say={say} />;
+            else if (page.startsWith('a-')) view = <AdminPortal key={page} page={page.slice(2)} go={go} apps={apps} setApps={setApps} myAppId={myAppId} setVendorStatus={setVendorStatus} say={say} />;
+
+            return (<React.Fragment>{view}{toast && <div className="toast neu">{toast}</div>}</React.Fragment>);
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+
+</html>
